@@ -1,22 +1,33 @@
 # StockWise
 
-Inventory frontend for `Inventorydb` (plain HTML, CSS and JavaScript, no build step).
+## Run the Angular website
 
-## Run it in VS Code
-1. Unzip and open the `StockWise` folder in VS Code (File > Open Folder).
-2. Install the **Live Server** extension, right-click `index.html` and choose **Open with Live Server**.
-   (Double-clicking `index.html` also works.) The admin sign-in screen is the entry page; submitting the demo form opens the dashboard.
+The Angular application is in `stockwise-angular`. From a terminal at the repository root:
 
-## Files
-- `index.html` - admin sign-in entry page
-- `dashboard.html` - inventory dashboard
-- `css/styles.css` - styling, light and dark themes, animations
-- `js/app.js` - tables, forms, dashboard, local inventory assistant, and sample data
-- `js/admin-login.js` - sign-in form interactions
+```powershell
+cd .\StockWise\stockwise-angular
+npm ci
+npm start
+```
 
-## Data
-Records are saved in the browser's localStorage, so edits stay on this device only.
-The seed data is in the `seed()` function in `js/app.js`. Use "Reset demo data" in the sidebar to restore it.
-The dashboard assistant answers inventory, product, supplier, and sales questions using the records already loaded in this browser; it does not call an external AI service.
-To connect the real MySQL database, replace `load()` and `save()` in `js/app.js` with `fetch()` calls to a backend API (Node/Express, Flask, etc.).
-The admin sign-in screen is a frontend-only demo that continues to the dashboard with any valid email and non-empty password; connect an authentication backend before using it to protect administrator access.
+Open the local URL printed by Angular CLI (usually `http://localhost:4200`). This is the recommended way to run the Angular application.
+
+For a quick static preview with `npx serve .`, run that command from the repository root or from this `StockWise` folder. Both entry points open the landing page first, then the demo sign-in, then the dashboard. The static preview uses the existing HTML/JavaScript shell; it does not compile or run Angular.
+
+The landing page is `/`; use **Log in** or **Explore the demo** to open `/login`. A valid-format email and non-empty password open the dashboard at `/dashboard.html`. Unknown paths display a branded 404 page. Dashboard sections use URL fragments such as `/#products`.
+
+To create a production build, run `npm run build` from `stockwise-angular`. The Vercel settings and full step-by-step deployment guide are in [`../deployment.md`](../deployment.md).
+
+## Features and data
+
+- The sign-in form is a frontend-only demo; it does not authenticate or store credentials.
+- The inventory dashboard, tables, forms, assistant, and sample data are preserved from the original frontend.
+- The dashboard theme toggle saves the light/dark preference in browser storage.
+- Inventory records are saved in browser `localStorage` and remain on that device. Use **Reset demo data** and confirm the action to restore the sample records.
+- The dashboard assistant answers from local browser data and does not call an external AI service.
+
+Connect a backend API and real authentication before using this interface for shared or sensitive business data.
+
+## Original static files
+
+The original HTML/CSS/JavaScript files remain in this folder for reference. The Angular app and its npm scripts are in `stockwise-angular`.

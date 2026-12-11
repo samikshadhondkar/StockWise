@@ -3,6 +3,7 @@
 var LOW=15;
 var IC={
 dashboard:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+account:'<circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c0-4.1 3.1-6.5 7.5-6.5s7.5 2.4 7.5 6.5"/>',
 products:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
 categories:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
 suppliers:'<path d="M2 7h12v9H2zM14 10h4l3 3v3h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',
@@ -15,8 +16,11 @@ purchases:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
 payments:'<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/>',
 warehouses:'<path d="M3 10l9-6 9 6v10H3z"/><path d="M8 20v-6h8v6"/>',
 'stock-moves':'<path d="M7 4l-4 4 4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
-search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'};
+search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L8 18l-4 1 1-4z"/>',
+trash:'<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>'};
 function ico(n,s){s=s||17;return '<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>';}
+function tableActionIcon(name){return '<span class="table-action-icon" aria-hidden="true">'+ico(name,16)+'</span>';}
 
 var SCHEMA={
 products:{label:'Products',pk:'product_id',sub:'Everything on the shelves, with live stock levels.',name:function(r){return r.product_name},cols:[
@@ -29,13 +33,13 @@ dairy:{label:'Dairy Products',pk:'Product_ID',sub:'Perishables with purchase pri
  {k:'Product_Name',l:'Product',t:'text',req:1},{k:'Category_ID',l:'Category',t:'ref',ref:'categories'},{k:'Supplier_ID',l:'Supplier',t:'ref',ref:'suppliers'},
  {k:'Purchase_Price',l:'Purchase',t:'money'},{k:'Selling_Price',l:'Selling',t:'money'},{k:'Quantity',l:'Qty',t:'int'},{k:'Expiry_Date',l:'Expiry',t:'expiry'}]},
 suppliers:{label:'Suppliers',pk:'supplier_id',sub:'Who you buy from and how to reach them.',name:function(r){return r.supplier_name},cols:[
- {k:'supplier_name',l:'Supplier',t:'text',req:1},{k:'contact_person',l:'Contact',t:'text'},{k:'phone',l:'Phone',t:'tel'},{k:'email',l:'Email',t:'text'},
+ {k:'supplier_name',l:'Supplier',t:'text',req:1},{k:'contact_person',l:'Contact',t:'text'},{k:'phone',l:'Phone',t:'tel'},{k:'email',l:'Email',t:'email'},
  {k:'address',l:'Address',t:'text'},{k:'city',l:'City',t:'text'},{k:'registration_date',l:'Registered',t:'date'}]},
 customers:{label:'Customers',pk:'customer_id',sub:'Retail and trade customers.',name:function(r){return r.customer_name},cols:[
- {k:'customer_name',l:'Customer',t:'text',req:1},{k:'email',l:'Email',t:'text'},{k:'phone',l:'Phone',t:'tel'},{k:'address',l:'Address',t:'text'},{k:'city',l:'City',t:'text'},{k:'customer_type',l:'Type',t:'text'}]},
+ {k:'customer_name',l:'Customer',t:'text',req:1},{k:'email',l:'Email',t:'email'},{k:'phone',l:'Phone',t:'tel'},{k:'address',l:'Address',t:'text'},{k:'city',l:'City',t:'text'},{k:'customer_type',l:'Type',t:'text'}]},
 employees:{label:'Employees',pk:'Employee_ID',sub:'Staff directory and payroll basics.',name:function(r){return (r.First_Name||'')+' '+(r.Last_Name||'')},cols:[
  {k:'First_Name',l:'First name',t:'text',req:1},{k:'Last_Name',l:'Last name',t:'text'},{k:'Gender',l:'Gender',t:'opts',opts:['Male','Female','Other']},{k:'Phone_Number',l:'Phone',t:'tel'},
- {k:'Email_Address',l:'Email',t:'text'},{k:'Salary',l:'Salary',t:'money'},{k:'Joining_Date',l:'Joined',t:'date'}]},
+ {k:'Email_Address',l:'Email',t:'email'},{k:'Salary',l:'Salary',t:'money'},{k:'Joining_Date',l:'Joined',t:'date'}]},
 sales:{label:'Sales',pk:'sale_id',sub:'Invoices raised at the counter or by phone.',name:function(r){return r.invoice_number||('Sale #'+r.sale_id)},cols:[
  {k:'invoice_number',l:'Invoice',t:'code'},{k:'customer_id',l:'Customer',t:'ref',ref:'customers'},{k:'employee_id',l:'Employee',t:'ref',ref:'employees'},{k:'warehouse_id',l:'Warehouse',t:'ref',ref:'warehouses'},
  {k:'sale_date',l:'Date',t:'datetime'},{k:'subtotal',l:'Subtotal',t:'money'},{k:'discount_amount',l:'Discount',t:'money'},{k:'tax_amount',l:'Tax',t:'money'},{k:'total_amount',l:'Total',t:'money'},
@@ -58,8 +62,8 @@ warehouses:{label:'Warehouses',pk:'WarehouseID',sub:'Storage locations and their
  {k:'Quantity',l:'Qty',t:'int'},{k:'TransactionDate',l:'Date',t:'date'},{k:'Remarks',l:'Remarks',t:'text',wide:1}]}
 };
 var GROUPS=[['Overview',['dashboard']],['Catalog',['products','categories','dairy']],['Partners',['suppliers','customers','employees']],
- ['Transactions',['sales','sale-items','purchases','payments']],['Warehousing',['warehouses','stock-moves']]];
-var VIEWS=['dashboard'].concat(Object.keys(SCHEMA));
+ ['Transactions',['sales','sale-items','purchases','payments']],['Warehousing',['warehouses','stock-moves']],['Account',['account']]];
+var VIEWS=['dashboard','account'].concat(Object.keys(SCHEMA));
 
 function seed(){
  var P=[[101,'Laptop',1,1,55000,20,'HP Laptop'],[102,'Mouse',2,2,500,50,'Wireless Mouse'],[103,'Keyboard',2,2,1200,30,'USB Keyboard'],[104,'Monitor',3,3,12000,15,'LED Monitor'],
@@ -107,12 +111,73 @@ function seed(){
  return db;
 }
 var KEY='stockwise.db.v2';
-function load(){var o=null;try{var s=localStorage.getItem(KEY);if(s){o=JSON.parse(s)}}catch(e){}
- if(!o||!o.products){o=seed()}Object.keys(SCHEMA).forEach(function(k){if(!o[k])o[k]=[]});return o}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+var STORAGE_ERROR='';
+var STORAGE_WRITE_BLOCKED=false;
+function showStorageError(message,error){
+ STORAGE_ERROR=message;
+ if(error)console.error(message,error);
+ var alert=document.getElementById('storage-error');
+ if(alert){alert.textContent=message;alert.hidden=false}
+}
+function clearStorageError(){
+ STORAGE_ERROR='';
+ var alert=document.getElementById('storage-error');
+ if(alert){alert.textContent='';alert.hidden=true}
+}
+function load(){
+ var saved;
+ try{saved=localStorage.getItem(KEY)}catch(error){
+  STORAGE_WRITE_BLOCKED=true;
+  showStorageError('Browser storage is unavailable. Inventory changes may not be saved.',error);
+  return seed();
+ }
+ if(saved===null)return seed();
+ var o;
+ try{o=JSON.parse(saved)}catch(error){
+  STORAGE_WRITE_BLOCKED=true;
+  showStorageError('Saved inventory data could not be read. Showing starter inventory.',error);
+  return seed();
+ }
+ if(!o||!Array.isArray(o.products)){
+  STORAGE_WRITE_BLOCKED=true;
+  showStorageError('Saved inventory data is incomplete. Showing starter inventory.');
+  return seed();
+ }
+ Object.keys(SCHEMA).forEach(function(k){if(!Array.isArray(o[k]))o[k]=[]});
+ return o;
+}
+function save(){
+ if(STORAGE_WRITE_BLOCKED)return false;
+ try{localStorage.setItem(KEY,JSON.stringify(DB));clearStorageError();return true}catch(error){
+  STORAGE_WRITE_BLOCKED=true;
+  showStorageError('Changes could not be saved to this browser. They will be lost when this page closes.',error);
+  return false;
+ }
+}
 var DB=load();
 
 var $=function(s){return document.querySelector(s)};
+var dashboardListeners=[];
+function listen(target,event,handler){
+ target.addEventListener(event,handler);
+ dashboardListeners.push([target,event,handler]);
+}
+function disposeDashboard(){
+ dashboardListeners.forEach(function(entry){entry[0].removeEventListener(entry[1],entry[2])});
+ dashboardListeners.length=0;
+}
+listen(window,'stockwise:dispose-dashboard',disposeDashboard);
+document.documentElement.dataset.theme='dark';
+listen(document,'click',function(e){
+ var toggle=e.target.closest('[data-sidebar-toggle]');if(!toggle)return;
+ var shell=$('.shell'),sidebar=$('#sidebar');
+ if(!shell||!sidebar)return;
+ var hidden=shell.classList.toggle('sidebar-hidden'),label=hidden?'Show sidebar':'Hide sidebar';
+ toggle.setAttribute('aria-expanded',String(!hidden));
+ toggle.setAttribute('aria-label',label);
+ sidebar.setAttribute('aria-hidden',String(hidden));
+ toggle.focus();
+});
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function inr(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
 function num(n){return Number(n||0).toLocaleString('en-IN')}
@@ -122,6 +187,12 @@ function nameOf(ref,id){var S=SCHEMA[ref];var r=DB[ref].filter(function(x){retur
 function pillClass(v){v=String(v).toLowerCase();if(['active','completed','paid','in'].indexOf(v)>-1)return 'good';if(['pending','adjustment'].indexOf(v)>-1)return 'warn';if(['inactive','cancelled','failed'].indexOf(v)>-1)return 'bad';return ''}
 var maxQty=function(){return Math.max.apply(null,[1].concat(DB.products.map(function(p){return +p.quantity||0})))};
 
+function categoryTag(id,label){
+ var categories=DB.categories||[],index=categories.findIndex(function(category){return String(category.category_id)===String(id)}),seed=String(id==null?label:id),hash=0;
+ for(var i=0;i<seed.length;i++)hash=(hash*31+seed.charCodeAt(i))%360;
+ var hue=index>=0?Math.round(index*360/Math.max(categories.length,1)):hash;
+ return '<span class="category-tag" style="--category-hue:'+hue+'">'+esc(label)+'</span>';
+}
 function cell(c,r){
  var v=r[c.k];
  switch(c.t){
@@ -132,14 +203,14 @@ function cell(c,r){
   case 'datetime':return fdt(v);
   case 'code':return v?'<span class="mono">'+esc(v)+'</span>':'—';
   case 'tel':return v?'<span class="mono">'+esc(v)+'</span>':'—';
-  case 'ref':var n=nameOf(c.ref,v);return n?esc(n):(v?'#'+esc(v):'—');
+  case 'ref':var n=nameOf(c.ref,v);return n?(c.ref==='categories'?categoryTag(v,n):esc(n)):(v?'#'+esc(v):'—');
   case 'opts':return v?'<span class="pill '+pillClass(v)+'">'+esc(v)+'</span>':'—';
   case 'stock':var q=+v||0,w=Math.max(4,Math.round(q/maxQty()*100));
    return '<div class="sq"><div class="t"><div class="f'+(q<=LOW?' low':'')+'" style="width:'+w+'%"></div></div><b>'+q+'</b></div>';
   case 'expiry':if(!v)return '—';var d=new Date(v),days=Math.ceil((d-new Date())/864e5);
    var cls=days<0?'bad':days<=30?'warn':'good',txt=days<0?'Expired':days<=30?days+' days left':'Fresh';
    return fdate(v)+' <span class="pill '+cls+'">'+txt+'</span>';
-  default:return v?esc(v):'—';
+  default:if(c.k==='category_name'&&v)return categoryTag(r.category_id,v);return v?esc(v):'—';
  }
 }
 function plain(c,r){var v=r[c.k];if(c.t==='ref'){return nameOf(c.ref,v)||String(v||'')}return String(v==null?'':v)}
@@ -147,18 +218,400 @@ function plain(c,r){var v=r[c.k];if(c.t==='ref'){return nameOf(c.ref,v)||String(
 /* nav */
 function buildNav(){
  var h='';GROUPS.forEach(function(g){h+='<div class="grp">'+g[0]+'</div>';g[1].forEach(function(k){
-  var lbl=k==='dashboard'?'Dashboard':SCHEMA[k].label,ct=k==='dashboard'?'':'<span class="ct">'+DB[k].length+'</span>';
-  h+='<a href="#'+k+'" data-v="'+k+'" class="'+(k===view?'on':'')+'">'+ico(k)+'<span>'+lbl+'</span>'+ct+'</a>'})});
- $('#nav').innerHTML=h;
+  var lbl=k==='dashboard'?'Dashboard':k==='account'?'My account':SCHEMA[k].label,ct=k==='dashboard'||k==='account'?'':'<span class="ct">'+DB[k].length+'</span>';
+  h+='<a href="#'+k+'" data-v="'+k+'" class="'+(k===view?'on':'')+'"'+(k===view?' aria-current="page"':'')+'>'+ico(k)+'<span>'+lbl+'</span>'+ct+'</a>'})});
+ var nav=$('#nav');nav.innerHTML=h;
+ var active=nav.querySelector('.on');if(active)active.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 
 /* views */
 var view='dashboard',state={q:'',sort:null},chartRange='7';
 function route(){var h=(location.hash||'').slice(1);view=VIEWS.indexOf(h)>-1?h:'dashboard';state={q:'',sort:null};render();window.scrollTo(0,0)}
 
-function render(){buildNav();if(view==='dashboard')renderDash();else renderList();}
+function render(){
+ if(view!=='account'&&accountRevealObserver){accountRevealObserver.disconnect();accountRevealObserver=null}
+ buildNav();
+ if(view==='dashboard')renderDash();else if(view==='account')renderAccount();else renderList();
+ updateCarouselControls();
+ var app=$('#app');
+ app.classList.remove('view-enter');
+ void app.offsetWidth;
+ app.classList.add('view-enter');
+}
 
-function topHTML(title,sub,extra){return '<div class="top rise"><div><h1>'+title+'</h1><div class="sub">'+sub+'</div></div>'+(extra||'')+'</div>'}
+function updateCarouselControls(){
+ var section=$('.metric-carousel'),carousel=$('#dashboard-metrics');
+ if(!section||!carousel)return;
+ if(!carousel.dataset.carouselBound){
+  carousel.addEventListener('scroll',updateCarouselControls,{passive:true});
+  carousel.dataset.carouselBound='true';
+ }
+ var hasOverflow=carousel.scrollWidth>carousel.clientWidth+2;
+ section.classList.toggle('has-overflow',hasOverflow);
+ var previous=section.querySelector('[data-carousel-scroll="-1"]'),next=section.querySelector('[data-carousel-scroll="1"]');
+ if(previous)previous.disabled=carousel.scrollLeft<=1;
+ if(next)next.disabled=carousel.scrollLeft+carousel.clientWidth>=carousel.scrollWidth-1;
+}
+
+function topHTML(title,sub,extra){return '<div class="top rise"><div><h1>'+title+'</h1><div class="sub">'+sub+'</div></div><div class="top-actions"><button class="sidebar-toggle" data-sidebar-toggle type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Hide sidebar"><span class="sidebar-toggle-mark" aria-hidden="true"><span class="sidebar-toggle-emoji">🗂️</span></span></button>'+(extra||'')+'</div></div>'}
+var ACCOUNT_KEY='stockwise.account';
+var accountTab='profile';
+var accountRevealObserver=null;
+function defaultAccountData(){
+ var name='Visitor',email='Not available';
+ try{
+  name=sessionStorage.getItem('stockwise.user-name')||name;
+  email=sessionStorage.getItem('stockwise.user-email')||email;
+ }catch(error){
+  showStorageError('Your profile details could not be loaded because browser session storage is unavailable.',error);
+ }
+ return {
+  name:name,email:email,phone:'9876543210',role:'Administrator',store:'Main warehouse',
+  lastLogin:'Today, 9:12 am',memberSince:'June 2023',
+  stats:{salesRecorded:128,purchasesAdded:54,productsManaged:9,lastLogin:'Today, 9:12 am'},
+  settings:{
+   stockAlerts:{lowStockThreshold:10,expiryWarningDays:7},
+   display:{currency:'INR',dateFormat:'DD MMM YYYY',defaultUnit:'Units',timeZone:'Asia/Kolkata'},
+   notifications:{lowStock:true,expiringSoon:true,outOfStock:true,newSale:true,paymentDue:false,dailySummary:false}
+  },
+  activity:[
+   {icon:'products',text:'Added product: Amul Butter 500g',time:'10 min ago'},
+   {icon:'sales',text:'Recorded sale #1008',time:'1 hour ago'},
+   {icon:'suppliers',text:'Updated supplier: Fresh Farms',time:'Yesterday'},
+   {icon:'purchases',text:'Added purchase: Paneer x 40 kg',time:'Yesterday'},
+   {icon:'stock-moves',text:'Dismissed low-stock alert: Curd',time:'2 days ago'}
+  ],
+  sessions:[
+   {device:'Chrome on Windows',location:'Pune, India',lastActive:'Active now',current:true},
+   {device:'Safari on iPhone',location:'Mumbai, India',lastActive:'Yesterday, 6:40 pm',current:false}
+  ]
+ };
+}
+function loadAccountData(){
+ var data=defaultAccountData();
+ try{
+  var stored=localStorage.getItem(ACCOUNT_KEY);
+  if(stored){
+   var saved=JSON.parse(stored);
+   if(!saved||typeof saved!=='object'||Array.isArray(saved))throw new Error('Saved account data has an invalid shape.');
+   ['name','email','phone','store','lastLogin','memberSince'].forEach(function(key){
+    if(typeof saved[key]==='string')data[key]=saved[key];
+   });
+   if(saved.stats&&typeof saved.stats==='object'){
+    Object.keys(data.stats).forEach(function(key){if(saved.stats[key]!=null)data.stats[key]=saved.stats[key]});
+   }
+   if(saved.settings&&typeof saved.settings==='object'){
+    ['stockAlerts','display','notifications'].forEach(function(group){
+     if(saved.settings[group]&&typeof saved.settings[group]==='object'){
+      Object.keys(data.settings[group]).forEach(function(key){
+       if(typeof saved.settings[group][key]===typeof data.settings[group][key])data.settings[group][key]=saved.settings[group][key];
+      });
+     }
+    });
+   }
+   if(Array.isArray(saved.activity))data.activity=saved.activity;
+   if(Array.isArray(saved.sessions))data.sessions=saved.sessions;
+  }
+ }catch(error){
+  showStorageError('Saved account preferences could not be read. Sample account data is shown for this visit.',error);
+ }
+ try{
+  data.name=sessionStorage.getItem('stockwise.user-name')||data.name;
+  data.email=sessionStorage.getItem('stockwise.user-email')||data.email;
+ }catch(error){
+  showStorageError('Your current sign-in details could not be loaded from browser session storage.',error);
+ }
+ return data;
+}
+var account=loadAccountData();
+function saveAccountData(){
+ try{
+  localStorage.setItem(ACCOUNT_KEY,JSON.stringify(account));
+  return true;
+ }catch(error){
+  showStorageError('Account changes could not be saved to this browser.',error);
+  return false;
+ }
+}
+function currentUser(){return {name:account.name,email:account.email}}
+function dashboardGreeting(){
+ var name=currentUser().name;
+ if(!name)return null;
+ var hour=new Date().getHours(),greeting=hour<12?'Good morning':hour<18?'Good afternoon':'Good evening';
+ return greeting+', '+esc(name);
+}
+function logOut(){
+ try{
+  sessionStorage.removeItem('stockwise.user-name');
+  sessionStorage.removeItem('stockwise.user-email');
+ }catch(error){
+  showStorageError('Your session could not be cleared. Please enable browser session storage and try again.',error);
+  return;
+ }
+ window.location.assign('logging-out.html');
+}
+function accountField(id,label,value,type,attributes){
+ return '<div class="fld"><label for="'+esc(id)+'">'+label+'</label><input id="'+esc(id)+'" data-account-field type="'+type+'" value="'+esc(value)+'" aria-describedby="'+esc(id)+'-error" '+(attributes||'')+'><span class="err account-field-error" id="'+esc(id)+'-error" data-error-for="'+esc(id)+'" role="alert" aria-live="polite"></span></div>';
+}
+function accountSelectField(id,label,value,options){
+ var html=options.map(function(option){
+  return '<option value="'+esc(option[0])+'"'+(option[0]===value?' selected':'')+'>'+esc(option[1])+'</option>';
+ }).join('');
+ return '<div class="fld"><label for="'+esc(id)+'">'+label+'</label><select id="'+esc(id)+'" data-account-field aria-describedby="'+esc(id)+'-error">'+html+'</select><span class="err account-field-error" id="'+esc(id)+'-error" data-error-for="'+esc(id)+'" role="alert" aria-live="polite"></span></div>';
+}
+function accountPanel(title,content,wide,modifier){
+ return '<section class="account-panel panel'+(wide?' account-panel-wide':'')+(modifier||'')+'"><h2>'+title+'</h2>'+content+'</section>';
+}
+function accountTabPanel(id,label,content){
+ return '<section class="account-tab-panel" id="account-panel-'+id+'" role="tabpanel" aria-labelledby="account-tab-'+id+'" tabindex="0" data-account-panel="'+id+'"'+(accountTab===id?'':' hidden')+'>'+content+'</section>';
+}
+function renderAccountProfileTab(){
+ var permissions=['Manage products','Manage suppliers','Manage customers','Manage employees','View sales & payments','Change settings'];
+ var activity=account.activity.map(function(item){
+  var icon=IC[item.icon]?item.icon:'account';
+  return '<li class="account-activity-item"><span class="account-activity-icon" aria-hidden="true">'+ico(icon,17)+'</span><span class="account-activity-copy"><strong>'+esc(item.text)+'</strong><time>'+esc(item.time)+'</time></span></li>';
+ }).join('');
+ var details='<form id="account-profile-form" novalidate><div class="fg">'+
+  accountField('account-name','Full name',account.name,'text','autocomplete="name" required')+
+  accountField('account-phone','Phone number',account.phone,'tel','autocomplete="tel" inputmode="tel"')+
+  accountSelectField('account-store','Store / warehouse',account.store,[['Main warehouse','Main warehouse'],['Pune store','Pune store'],['Mumbai distribution centre','Mumbai distribution centre']])+
+  accountField('account-email','Email address',account.email,'email','autocomplete="email" readonly')+
+  '</div><div class="account-form-actions"><button class="btn" type="button" data-account-cancel>Cancel</button><button class="btn pri" id="account-profile-save" type="submit">Save changes</button></div></form>';
+ var permissionsHtml='<div class="account-permissions">'+permissions.map(function(permission){return '<span class="pill">'+esc(permission)+'</span>'}).join('')+'</div>';
+ var activityHtml='<ul class="account-activity">'+activity+'</ul>';
+ return '<div class="account-grid">'+
+  accountPanel('Personal details',details,false)+
+  accountPanel('What an Administrator can do',permissionsHtml,false)+
+  accountPanel('Recent activity',activityHtml,true)+
+  '</div>';
+}
+function renderAccountPreferencesTab(){
+ var stockAlerts='<div class="fg">'+
+  accountField('account-low-stock','Low-stock threshold (units)',account.settings.stockAlerts.lowStockThreshold,'number','min="0" step="1" inputmode="numeric"')+
+  accountField('account-expiry-warning','Expiry warning (days before)',account.settings.stockAlerts.expiryWarningDays,'number','min="0" step="1" inputmode="numeric"')+
+  '</div>';
+ var display='<div class="fg">'+
+  accountSelectField('account-currency','Currency',account.settings.display.currency,[['INR','INR (₹)'],['USD','USD ($)'],['EUR','EUR (€)']])+
+  accountSelectField('account-date-format','Date format',account.settings.display.dateFormat,[['DD MMM YYYY','DD MMM YYYY'],['DD/MM/YYYY','DD/MM/YYYY'],['MM/DD/YYYY','MM/DD/YYYY']])+
+  accountSelectField('account-default-unit','Default unit',account.settings.display.defaultUnit,[['Units','Units'],['Kg','Kg'],['Litres','Litres'],['Packs','Packs']])+
+  accountSelectField('account-time-zone','Time zone',account.settings.display.timeZone,[['Asia/Kolkata','Asia/Kolkata'],['UTC','UTC'],['America/New_York','America/New_York']])+
+  '</div><div class="account-form-actions"><button class="btn pri" type="submit">Save preferences</button></div>';
+ return '<form id="account-preferences-form" class="account-grid" novalidate>'+
+  accountPanel('Stock alerts',stockAlerts,false)+
+  accountPanel('Display',display,false)+
+  '</form>';
+}
+function renderAccountNotificationsTab(){
+ var options=[
+  ['lowStock','Low stock','When an item reaches its stock threshold.'],
+  ['expiringSoon','Expiring soon','Before products reach their expiry date.'],
+  ['outOfStock','Out of stock','When a product has no units remaining.'],
+  ['newSale','New sale recorded','When a sale is added to the register.'],
+  ['paymentDue','Payment due','When a payment needs attention.'],
+  ['dailySummary','Daily summary email','A daily overview of inventory activity.']
+ ];
+ var toggles=options.map(function(option){
+  var checked=account.settings.notifications[option[0]];
+  return '<label class="account-notification"><span><strong>'+esc(option[1])+'</strong><small>'+esc(option[2])+'</small></span><input class="account-switch" type="checkbox" role="switch" data-account-notification="'+option[0]+'" aria-label="'+esc(option[1])+'" aria-checked="'+String(checked)+'"'+(checked?' checked':'')+'></label>';
+ }).join('');
+ return '<div class="account-grid">'+accountPanel('Notification preferences','<div class="account-notifications">'+toggles+'</div>',true)+'</div>';
+}
+function renderAccountSecurityTab(){
+ var sessions=account.sessions.map(function(session){
+  return '<li class="account-session-item"><span class="account-session-device">'+ico('account',18)+'</span><span class="account-session-info"><strong>'+esc(session.device)+'</strong><small>'+esc(session.location)+' · '+esc(session.lastActive)+'</small></span>'+(session.current?'<span class="pill good">Current</span>':'')+'</li>';
+ }).join('');
+ var password='<form id="account-password-form" novalidate><div class="fg">'+
+  accountField('account-current-password','Current password','','password','autocomplete="current-password"')+
+  accountField('account-new-password','New password','','password','autocomplete="new-password"')+
+  accountField('account-repeat-password','Repeat new password','','password','autocomplete="new-password"')+
+  '</div><div class="account-password-strength"><div class="account-strength-track"><span id="account-strength-bar" role="progressbar" aria-label="Password strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span></div><div class="account-strength-info"><span id="account-strength-label">Enter a new password</span><span id="account-password-match" aria-live="polite"></span></div></div><div class="account-form-actions"><button class="btn pri" type="submit">Update password</button></div><p class="account-demo-note">Password updates are a frontend-only demo and are not sent or stored.</p></form>';
+ var sessionsContent='<ul class="account-sessions">'+sessions+'</ul><button class="btn" type="button" data-account-logout-others>Log out other devices</button>';
+ var danger='<div class="account-danger-copy"><p>Export a copy of your account and inventory data, or review the account deletion confirmation.</p><div class="account-danger-actions"><button class="btn" type="button" data-account-export>Export my data</button><button class="btn" type="button" data-account-delete>Delete account</button></div></div>';
+ return '<div class="account-grid">'+
+  accountPanel('Change password',password,false)+
+  accountPanel('Active sessions',sessionsContent,false)+
+  accountPanel('Danger zone',danger,true,' account-danger-zone')+
+  '</div>';
+}
+function setupAccountScrollAnimations(root){
+ if(accountRevealObserver){accountRevealObserver.disconnect();accountRevealObserver=null}
+ if(!root)return;
+ var targets=Array.prototype.slice.call(root.querySelectorAll('.account-stat,.account-detail,.account-panel,.account-activity-item'));
+ targets.forEach(function(target,index){
+  target.classList.add('account-scroll-reveal');
+  target.style.setProperty('--account-reveal-delay',Math.min(index%4,3)*65+'ms');
+ });
+ if(!('IntersectionObserver' in window)){
+  targets.forEach(function(target){target.classList.add('is-visible')});
+  return;
+ }
+ accountRevealObserver=new IntersectionObserver(function(entries,observer){
+  entries.forEach(function(entry){
+   if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}
+  });
+ },{threshold:.12,rootMargin:'0px 0px -24px 0px'});
+ targets.forEach(function(target){if(!target.classList.contains('is-visible'))accountRevealObserver.observe(target)});
+}
+function setAccountTab(id,focus){
+ var tabNames=['profile','preferences','notifications','security'];
+ if(tabNames.indexOf(id)<0)return;
+ accountTab=id;
+ document.querySelectorAll('[data-account-tab]').forEach(function(tab){
+  var selected=tab.dataset.accountTab===id;
+  tab.setAttribute('aria-selected',String(selected));
+  tab.tabIndex=selected?0:-1;
+ });
+ document.querySelectorAll('[data-account-panel]').forEach(function(panel){panel.hidden=panel.dataset.accountPanel!==id});
+ if(focus){var active=document.querySelector('[data-account-tab="'+id+'"]');if(active)active.focus()}
+ setupAccountScrollAnimations($('#app'));
+}
+function renderAccount(){
+ var user=currentUser(),name=user.name||'Visitor',email=user.email||'Not available';
+ var initial=name.charAt(0).toUpperCase()||'S';
+ $('#app').innerHTML=topHTML('My account','Your profile and session details.','<a class="btn pri" href="#dashboard">Back to dashboard</a>')+
+  '<section class="account-view panel rise"><div class="account-profile"><div class="account-avatar" aria-hidden="true">'+esc(initial)+'</div><div class="account-profile-copy"><span class="eyebrow">STOCKWISE PROFILE</span><h2>'+esc(name)+'</h2><p>'+esc(email)+'</p><span class="pill good account-role-badge">'+esc(account.role)+'</span></div><span class="account-session"><i></i> Current session</span></div>'+
+  '<div class="account-stats" aria-label="Account activity summary">'+
+   '<div class="account-stat"><span>Sales recorded</span><strong>'+num(account.stats.salesRecorded)+'</strong></div>'+
+   '<div class="account-stat"><span>Purchases added</span><strong>'+num(account.stats.purchasesAdded)+'</strong></div>'+
+   '<div class="account-stat"><span>Products managed</span><strong>'+num(account.stats.productsManaged)+'</strong></div>'+
+   '<div class="account-stat"><span>Last login</span><strong>'+esc(account.stats.lastLogin)+'</strong></div>'+
+  '</div>'+
+  '<div class="account-details"><div class="account-detail"><span>Full name</span><strong>'+esc(name)+'</strong></div><div class="account-detail"><span>Email address</span><strong>'+esc(email)+'</strong></div><div class="account-detail"><span>Account type</span><strong>'+esc(account.role)+'</strong></div><div class="account-detail"><span>Last login</span><strong>'+esc(account.lastLogin)+'</strong></div><div class="account-detail"><span>Member since</span><strong>'+esc(account.memberSince)+'</strong></div></div>'+
+  '<div class="account-tabs" role="tablist" aria-label="Account settings" aria-orientation="horizontal">'+
+   '<button class="account-tab" id="account-tab-profile" role="tab" type="button" data-account-tab="profile" aria-controls="account-panel-profile" aria-selected="true" tabindex="0">Profile</button>'+
+   '<button class="account-tab" id="account-tab-preferences" role="tab" type="button" data-account-tab="preferences" aria-controls="account-panel-preferences" aria-selected="false" tabindex="-1">Preferences</button>'+
+   '<button class="account-tab" id="account-tab-notifications" role="tab" type="button" data-account-tab="notifications" aria-controls="account-panel-notifications" aria-selected="false" tabindex="-1">Notifications</button>'+
+   '<button class="account-tab" id="account-tab-security" role="tab" type="button" data-account-tab="security" aria-controls="account-panel-security" aria-selected="false" tabindex="-1">Security</button>'+
+  '</div>'+
+  '<div class="account-tab-panels">'+
+   accountTabPanel('profile','Profile',renderAccountProfileTab())+
+   accountTabPanel('preferences','Preferences',renderAccountPreferencesTab())+
+   accountTabPanel('notifications','Notifications',renderAccountNotificationsTab())+
+   accountTabPanel('security','Security',renderAccountSecurityTab())+
+  '</div>'+
+  '<div class="account-actions"><button class="btn" type="button" data-a="logout">Log out</button></div></section>';
+ setAccountTab(accountTab,false);
+}
+function clearAccountErrors(form){
+ form.querySelectorAll('.account-field-error').forEach(function(error){
+  error.textContent='';
+  var field=document.getElementById(error.dataset.errorFor);
+  if(field)field.removeAttribute('aria-invalid');
+ });
+}
+function setAccountFieldError(id,message){
+ var error=$('#'+id+'-error'),field=$('#'+id);
+ if(error)error.textContent=message;
+ if(field)field.setAttribute('aria-invalid','true');
+}
+function saveProfile(form){
+ clearAccountErrors(form);
+ var name=$('#account-name').value.trim(),phone=$('#account-phone').value.trim(),store=$('#account-store').value,firstInvalid=null;
+ if(!name){setAccountFieldError('account-name','Enter your full name.');firstInvalid=$('#account-name')}
+ if(phone){
+  var digits=phone.replace(/\D/g,'').length;
+  if(digits<7||digits>15||!/^\+?[\d()\s-]+$/.test(phone)){
+   setAccountFieldError('account-phone','Enter a valid phone number.');firstInvalid=firstInvalid||$('#account-phone');
+  }
+ }
+ if(!store){setAccountFieldError('account-store','Choose a store or warehouse.');firstInvalid=firstInvalid||$('#account-store')}
+ if(firstInvalid){firstInvalid.focus();return}
+ try{
+  sessionStorage.setItem('stockwise.user-name',name);
+  sessionStorage.setItem('stockwise.user-email',account.email);
+ }catch(error){
+  showStorageError('Profile changes could not be saved to the current session.',error);
+  return;
+ }
+ account.name=name;account.phone=phone;account.store=store;
+ if(!saveAccountData())return;
+ renderAccount();
+ var saveButton=$('#account-profile-save');if(saveButton)saveButton.focus();
+ toast('Profile saved');
+}
+function updateSettings(form){
+ clearAccountErrors(form);
+ var thresholdValue=$('#account-low-stock').value.trim(),expiryValue=$('#account-expiry-warning').value.trim();
+ var threshold=Number(thresholdValue),expiry=Number(expiryValue),firstInvalid=null;
+ if(!thresholdValue||!Number.isInteger(threshold)||threshold<0){
+  setAccountFieldError('account-low-stock','Enter a whole number of 0 or more.');firstInvalid=$('#account-low-stock');
+ }
+ if(!expiryValue||!Number.isInteger(expiry)||expiry<0){
+  setAccountFieldError('account-expiry-warning','Enter a whole number of 0 or more.');firstInvalid=firstInvalid||$('#account-expiry-warning');
+ }
+ if(firstInvalid){firstInvalid.focus();return}
+ account.settings.stockAlerts.lowStockThreshold=threshold;
+ account.settings.stockAlerts.expiryWarningDays=expiry;
+ account.settings.display.currency=$('#account-currency').value;
+ account.settings.display.dateFormat=$('#account-date-format').value;
+ account.settings.display.defaultUnit=$('#account-default-unit').value;
+ account.settings.display.timeZone=$('#account-time-zone').value;
+ if(!saveAccountData())return;
+ renderAccount();
+ var saveButton=$('#account-preferences-form button[type="submit"]');if(saveButton)saveButton.focus();
+ toast('Preferences saved');
+}
+function updatePasswordIndicators(){
+ var input=$('#account-new-password'),repeat=$('#account-repeat-password'),bar=$('#account-strength-bar'),label=$('#account-strength-label'),match=$('#account-password-match');
+ if(!input||!repeat||!bar||!label||!match)return;
+ var password=input.value,checks=[password.length>=8,password.length>=12,/[a-z]/.test(password),/[A-Z]/.test(password),/\d/.test(password),/[^A-Za-z0-9]/.test(password)],score=Math.round(checks.filter(Boolean).length/6*100);
+ var strength=password.length===0?'Enter a new password':score<35?'Weak':score<70?'Fair':score<100?'Good':'Strong';
+ bar.style.width=score+'%';bar.setAttribute('aria-valuenow',String(score));bar.dataset.strength=strength.toLowerCase();
+ label.textContent=strength;
+ match.textContent=repeat.value?(password===repeat.value?'Passwords match':'Passwords do not match'):'';
+ match.classList.toggle('is-match',!!repeat.value&&password===repeat.value);
+ match.classList.toggle('is-mismatch',!!repeat.value&&password!==repeat.value);
+}
+function changePassword(form){
+ clearAccountErrors(form);
+ var current=$('#account-current-password').value,newPassword=$('#account-new-password').value,repeat=$('#account-repeat-password').value,firstInvalid=null;
+ if(!current){setAccountFieldError('account-current-password','Enter your current password.');firstInvalid=$('#account-current-password')}
+ if(!newPassword){setAccountFieldError('account-new-password','Enter a new password.');firstInvalid=firstInvalid||$('#account-new-password')}
+ else if(newPassword.length<8){setAccountFieldError('account-new-password','Use at least 8 characters.');firstInvalid=firstInvalid||$('#account-new-password')}
+ if(!repeat){setAccountFieldError('account-repeat-password','Repeat your new password.');firstInvalid=firstInvalid||$('#account-repeat-password')}
+ else if(newPassword!==repeat){setAccountFieldError('account-repeat-password','Passwords do not match.');firstInvalid=firstInvalid||$('#account-repeat-password')}
+ if(firstInvalid){firstInvalid.focus();return}
+ form.reset();updatePasswordIndicators();toast('Password change validated (demo only)');
+}
+function updateNotification(input){
+ var key=input.dataset.accountNotification,previous=account.settings.notifications[key];
+ account.settings.notifications[key]=input.checked;
+ input.setAttribute('aria-checked',String(input.checked));
+ if(!saveAccountData()){
+  account.settings.notifications[key]=previous;
+  input.checked=previous;input.setAttribute('aria-checked',String(previous));
+  return;
+ }
+ toast('Notification preferences saved');
+}
+function logoutOtherDevices(){
+ var previous=account.sessions;
+ var remaining=previous.filter(function(session){return session.current});
+ if(remaining.length===previous.length){toast('No other active devices');return}
+ account.sessions=remaining;
+ if(!saveAccountData()){account.sessions=previous;return}
+ renderAccount();toast('Other devices logged out');
+}
+function exportAccountData(){
+ try{
+  var blob=new Blob([JSON.stringify({account:account,inventory:DB},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='stockwise-account-data.json';document.body.appendChild(link);link.click();link.remove();
+  window.setTimeout(function(){URL.revokeObjectURL(url)},1000);
+  toast('Your data export is ready');
+ }catch(error){
+  showStorageError('Your account data could not be exported.',error);
+ }
+}
+function openAccountDeleteModal(){
+ var chat=$('#stock-chat');if(chat.classList.contains('open'))setChatOpen(false);
+ modalOpener=document.activeElement;editing=null;
+ $('#md').innerHTML='<h3 id="modal-title">Delete account?</h3><p class="account-delete-message">Account deletion is not connected in this frontend demo. Confirming will not delete your profile or inventory data.</p><div class="mf"><button class="btn" data-a="cancel" type="button">Cancel</button><button class="btn pri" data-a="account-delete-confirm" type="button">Delete account</button></div>';
+ $('#ov').classList.add('show');
+ var cancel=$('#md [data-a="cancel"]');if(cancel)cancel.focus();
+}
+function confirmAccountDelete(){
+ closeModal();toast('Account deletion is not available in this demo');
+}
 
 function compactInr(n){
  n=Number(n)||0;
@@ -186,7 +639,7 @@ function trendChartHTML(range){
  var line='',points='';
  days.forEach(function(d,i){var x=px(i),y=py(d.total),xy=x.toFixed(1)+','+y.toFixed(1);
   line+=(i?' L':'M')+xy;
-  points+='<circle class="trend-dot" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4"><title>'+d.date.toLocaleDateString('en-IN',{day:'2-digit',month:'short'})+': '+inr(d.total)+'</title></circle>';
+  points+='<circle class="trend-dot" style="--point-index:'+i+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4"><title>'+d.date.toLocaleDateString('en-IN',{day:'2-digit',month:'short'})+': '+inr(d.total)+'</title></circle>';
  });
  var firstX=px(0).toFixed(1),lastX=px(days.length-1).toFixed(1),area=line+' L'+lastX+','+bottom+' L'+firstX+','+bottom+' Z',grid='';
  for(var i=0;i<3;i++){var value=scale*(2-i)/2,y=py(value).toFixed(1);grid+='<line class="chart-gridline" x1="'+left+'" y1="'+y+'" x2="'+right+'" y2="'+y+'"/><text class="chart-y-label" x="'+(left-10)+'" y="'+(+y+4)+'" text-anchor="end">'+tick(value)+'</text>'}
@@ -197,7 +650,7 @@ function trendChartHTML(range){
  return '<div class="chart-summary"><div><strong>'+compactInr(sum)+'</strong><span>Revenue in selection</span></div><div><strong>'+compactInr(average)+'</strong><span>Average per recorded day</span></div><div><strong>'+num(days.length)+'</strong><span>Days with sales</span></div></div>'+
   '<div class="trend-svg-wrap"><svg class="trend-svg" viewBox="0 0 660 202" role="img" aria-label="Sales revenue trend across '+days.length+' recorded days">'+
   '<defs><linearGradient id="sales-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>'+grid+
-  '<path class="trend-area" d="'+area+'"/><path class="trend-line" d="'+line+'"/>'+points+labels+'</svg></div>'+
+  '<path class="trend-area" d="'+area+'"/><path class="trend-line" pathLength="1" d="'+line+'"/>'+points+labels+'</svg></div>'+
   '<div class="chart-footnote"><span><i></i> Daily sales revenue</span><span>Cancelled invoices excluded</span></div>';
 }
 
@@ -211,12 +664,12 @@ function renderDash(){
   ['Inventory value',val,'inr','At current selling prices','products'],
   ['Units on hand',units,'int','Across '+P.length+' products','products'],
   ['Restock alerts',low.length,'int','At or below '+LOW+' units','products']];
- var kh='';k.forEach(function(x,i){kh+='<a class="kpi rise'+(x[0]==='Restock alerts'&&x[1]?' warn':'')+'" style="--i:'+(i+1)+'" href="#'+x[4]+'"><div class="l">'+x[0]+'<span class="kpi-mark">'+ico(x[4]==='sales'?'sales':x[0]==='Inventory value'?'products':x[0]==='Units on hand'?'warehouses':'stock-moves',16)+'</span></div><div class="v"><span class="count" data-to="'+x[1]+'" data-f="'+x[2]+'">'+(x[2]==='inr'?inr(x[1]):num(x[1]))+'</span></div><div class="h">'+x[3]+' <span class="kpi-arrow">↗</span></div></a>'});
+ var kh='';k.forEach(function(x,i){kh+='<a class="kpi holo-card rise'+(x[0]==='Restock alerts'&&x[1]?' warn':'')+'" style="--i:'+(i+1)+'" href="#'+x[4]+'"><div class="l">'+x[0]+'<span class="kpi-mark">'+ico(x[4]==='sales'?'sales':x[0]==='Inventory value'?'products':x[0]==='Units on hand'?'warehouses':'stock-moves',16)+'</span></div><div class="v"><span class="count" data-to="'+x[1]+'" data-f="'+x[2]+'">'+(x[2]==='inr'?inr(x[1]):num(x[1]))+'</span></div><div class="h">'+x[3]+' <span class="kpi-arrow">↗</span></div></a>'});
  var mx=maxQty(),sorted=P.slice().sort(function(a,b){return b.quantity-a.quantity}),bars='';
  sorted.forEach(function(p,i){var q=+p.quantity||0;bars+='<div class="br"><span class="n">'+esc(p.product_name)+'</span><div class="t"><div class="f'+(q<=LOW?' low':'')+'" style="--i:'+i+';width:'+Math.max(3,q/mx*100)+'%"></div></div><span class="q">'+q+' units</span></div>'});
  var cv={};P.forEach(function(p){var n=nameOf('categories',p.category_id)||'Uncategorised';cv[n]=(cv[n]||0)+(+p.quantity||0)*(+p.price||0)});
  var ce=Object.keys(cv).map(function(n){return [n,cv[n]]}).filter(function(e){return e[1]>0}).sort(function(a,b){return b[1]-a[1]}),
-  categoryTotal=ce.reduce(function(n,e){return n+e[1]},0),palette=['#238568','#63b899','#95d4b8','#d3a24c','#748bb9','#d77d65','#8a78ad','#5fa8b6'],circumference=465.0,offset=0,donutParts='',legend='';
+  categoryTotal=ce.reduce(function(n,e){return n+e[1]},0),palette=['var(--accent)','var(--good)','var(--warn)','var(--bad)','#A88972','#C9B6A5','#806858','#B77555'],circumference=465.0,offset=0,donutParts='',legend='';
  ce.forEach(function(e,i){
   var length=categoryTotal?e[1]/categoryTotal*circumference:0,color=palette[i%palette.length],dash=Math.max(0,length-3);
   donutParts+='<circle class="donut-segment" cx="100" cy="100" r="74" fill="none" stroke="'+color+'" stroke-width="24" stroke-dasharray="'+dash.toFixed(2)+' '+(circumference-dash).toFixed(2)+'" stroke-dashoffset="'+(-offset).toFixed(2)+'"><title>'+esc(e[0])+': '+inr(e[1])+'</title></circle>';
@@ -236,9 +689,10 @@ function renderDash(){
  var mv=DB['stock-moves'].slice().reverse().slice(0,5),mh='';
  mv.forEach(function(m){mh+='<div class="li"><div class="who"><b>'+esc(nameOf('products',m.ProductID)||'Product #'+m.ProductID)+'</b><span>'+fdate(m.TransactionDate)+(m.Remarks?' · '+esc(m.Remarks):'')+'</span></div><span class="pill '+pillClass(m.TransactionType)+'">'+esc(m.TransactionType)+' '+m.Quantity+'</span></div>'});
  if(!mh)mh='<div class="empty"><div class="big">No movements recorded yet</div>Log stock in or out and it will show up here.<br><br><a class="btn" href="#stock-moves" style="text-decoration:none;display:inline-block">Open Stock Movements</a></div>';
- $('#app').innerHTML=topHTML('Your inventory, at a glance','A clear picture of sales, stock health and what needs your attention.','<div class="date">'+today+'</div>')+
+ var greeting=dashboardGreeting();
+ $('#app').innerHTML=topHTML(greeting||'Your inventory, at a glance',greeting?'Here is your inventory overview for today.':'A clear picture of sales, stock health and what needs your attention.','<div class="date">'+today+'</div>')+
   '<section class="welcome rise" style="--i:1"><div class="welcome-copy"><span class="eyebrow">STOCKWISE OVERVIEW</span><h2>Make every stock decision count.</h2><p>Keep an eye on your inventory and move from insight to action.</p><div class="welcome-actions"><a class="btn light" href="#products">Browse products '+ico('products',15)+'</a><a class="welcome-link" href="#stock-moves">Record stock movement <span>↗</span></a></div></div><div class="welcome-visual" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orb-core">'+ico('dashboard',31)+'</div><span class="orb-tag tag-stock">IN STOCK <b>'+num(units)+'</b></span><span class="orb-tag tag-alert">'+low.length+' NEED ATTENTION</span></div></section>'+
-  '<div class="kpis">'+kh+'</div>'+
+  '<section class="metric-carousel rise" aria-label="Business summary"><div class="metric-carousel-header"><div><span class="eyebrow">QUICK PULSE</span><h2>Business at a glance</h2></div><div class="metric-carousel-controls" role="group" aria-label="Scroll dashboard metrics"><button class="carousel-arrow" type="button" data-carousel-scroll="-1" aria-label="Previous metrics">‹</button><button class="carousel-arrow" type="button" data-carousel-scroll="1" aria-label="Next metrics">›</button></div></div><div class="kpis flex-carousel" id="dashboard-metrics" role="region" aria-label="Key dashboard metrics" aria-roledescription="carousel" tabindex="0">'+kh+'</div></section>'+
   '<div class="dash-section-title"><div><span class="eyebrow">YOUR BUSINESS</span><h2>Inventory insights</h2></div><span class="live-label"><i></i> Updated just now</span></div>'+
   '<div class="grid2 dashboard-grid"><section class="panel sales-chart-panel rise" style="--i:4"><div class="panel-head"><div><span class="chart-overline">REVENUE TREND</span><h2>Sales pulse</h2><div class="ph">Daily revenue · periods end on latest recorded sale</div></div><div class="chart-ranges" role="group" aria-label="Sales chart time range"><button type="button" data-chart-range="7" aria-pressed="'+(chartRange==='7')+'">7D</button><button type="button" data-chart-range="30" aria-pressed="'+(chartRange==='30')+'">30D</button><button type="button" data-chart-range="all" aria-pressed="'+(chartRange==='all')+'">All</button></div></div><div id="sales-chart">'+trendChartHTML(chartRange)+'</div></section>'+
   '<section class="panel rise" style="--i:5"><div class="panel-head"><div><h2>Stock levels</h2><div class="ph">Units on hand per product</div></div><a class="panel-link" href="#products">View all ↗</a></div><div class="bars">'+bars+'</div></section>'+
@@ -267,26 +721,58 @@ function rowsFor(key){
  return rows;
 }
 function bodyHTML(key,anim){
- var S=SCHEMA[key],rows=rowsFor(key);
+ var S=SCHEMA[key],rows=rowsFor(key),highestSale=key==='sales'?highestCompletedSale():null,highestSalary=key==='employees'?highestEmployeeSalary():null;
  if(!rows.length){var none=!DB[key].length;
   return '<tbody><tr><td colspan="'+(S.cols.length+2)+'"><div class="empty"><div class="big">'+(none?'No '+S.label.toLowerCase()+' yet':'Nothing matches “'+esc(state.q)+'”')+'</div>'+(none?'Add the first record to start tracking it here.':'Try a different word or clear the search.')+'</div></td></tr></tbody>'}
  var h='<tbody'+(anim?' class="anim"':'')+'>';
- rows.forEach(function(r,i){h+='<tr style="--i:'+i+'"><td class="mono" style="color:var(--muted)">'+esc(r[S.pk])+'</td>';
-  S.cols.forEach(function(c){h+='<td'+((c.t==='money'||c.t==='int'||c.t==='pct')?' class="r"':'')+'>'+cell(c,r)+'</td>'});
-  h+='<td class="act"><button class="ib" data-a="edit" data-id="'+esc(r[S.pk])+'" type="button">Edit</button><button class="ib del" data-a="del" data-id="'+esc(r[S.pk])+'" type="button">Delete</button></td></tr>'});
+ rows.forEach(function(r,i){var rowClasses=tableRowClasses(key,r,highestSale,highestSalary),rowTitle=rowClasses.indexOf('row-highest-sale')>-1?' title="Highest completed sale"':rowClasses.indexOf('row-highest-salary')>-1?' title="Highest salary"':'';h+='<tr class="'+rowClasses+'"'+rowTitle+' style="--i:'+i+'"><td class="mono" style="color:var(--muted)">'+esc(r[S.pk])+'</td>';
+  S.cols.forEach(function(c,colIndex){var classes=(colIndex===0?'primary-cell ':'')+((c.t==='money'||c.t==='int'||c.t==='pct')?'r':'');h+='<td'+(classes?' class="'+classes.trim()+'"':'')+'>'+cell(c,r)+'</td>'});
+  h+='<td class="act"><button class="ib" data-a="edit" data-id="'+esc(r[S.pk])+'" type="button" aria-label="Edit record #'+esc(r[S.pk])+'" title="Edit record #'+esc(r[S.pk])+'">'+tableActionIcon('edit')+'</button><button class="ib del" data-a="del" data-id="'+esc(r[S.pk])+'" type="button" aria-label="Delete record #'+esc(r[S.pk])+'" title="Delete record #'+esc(r[S.pk])+'">'+tableActionIcon('trash')+'</button></td></tr>'});
  return h+'</tbody>';
 }
+function highestCompletedSale(){
+ var highest=null;
+ DB.sales.forEach(function(s){
+  if(String(s.sale_status).toLowerCase()!=='completed'||s.total_amount===''||s.total_amount==null)return;
+  var amount=+s.total_amount;
+  if(isFinite(amount)&&(highest===null||amount>highest))highest=amount;
+ });
+ return highest;
+}
+function highestEmployeeSalary(){
+ var highest=null;
+ DB.employees.forEach(function(employee){
+  var value=String(employee.Salary==null?'':employee.Salary).trim();
+  if(!value)return;
+  var salary=Number(value);
+  if(isFinite(salary)&&(highest===null||salary>highest))highest=salary;
+ });
+ return highest;
+}
+function tableRowClasses(key,r,highestSale,highestSalary){
+ var classes=[];
+ if(key==='dairy'&&r.Expiry_Date){var expiry=new Date(r.Expiry_Date);if(!isNaN(expiry.getTime())&&Math.ceil((expiry-new Date())/864e5)<0)classes.push('row-expired')}
+ if(key==='sales'&&highestSale!==null&&String(r.sale_status).toLowerCase()==='completed'&&r.total_amount!==''&&r.total_amount!=null&&isFinite(+r.total_amount)&&+r.total_amount===highestSale)classes.push('row-highest-sale');
+ var salary=String(r.Salary==null?'':r.Salary).trim();
+ if(key==='employees'&&highestSalary!==null&&salary!==''&&isFinite(Number(salary))&&Number(salary)===highestSalary)classes.push('row-highest-salary');
+ return classes.join(' ');
+}
 function headHTML(key){
- var S=SCHEMA[key],h='<thead><tr><th data-k="'+S.pk+'" class="'+(state.sort&&state.sort.k===S.pk?'s':'')+'">ID<span class="ar">'+arrow(S.pk)+'</span></th>';
- S.cols.forEach(function(c){var r=(c.t==='money'||c.t==='int'||c.t==='pct');h+='<th data-k="'+c.k+'" class="'+(r?'r ':'')+(state.sort&&state.sort.k===c.k?'s':'')+'">'+c.l+'<span class="ar">'+arrow(c.k)+'</span></th>'});
- return h+'<th></th></tr></thead>';
+ var S=SCHEMA[key],h='<thead><tr>'+headCell(S.pk,'ID',false);
+ S.cols.forEach(function(c,colIndex){h+=headCell(c.k,c.l,c.t==='money'||c.t==='int'||c.t==='pct',colIndex===0)});
+ return h+'<th scope="col"><span class="sr-only">Actions</span></th></tr></thead>';
+}
+function headCell(key,label,right,primary){
+ var active=state.sort&&state.sort.k===key,sort=active?(state.sort.dir>0?'ascending':'descending'):'none';
+ var buttonLabel='Sort by '+label+(active?' ('+sort+')':'');
+ return '<th scope="col" data-k="'+esc(key)+'" aria-sort="'+sort+'" class="'+(right?'r ':'')+(active?'s ':'')+(primary?'primary-col':'')+'"><button class="th-sort" type="button" aria-label="'+esc(buttonLabel)+'">'+esc(label)+'<span class="ar" aria-hidden="true">'+arrow(key)+'</span></button></th>';
 }
 function arrow(k){return state.sort&&state.sort.k===k?(state.sort.dir>0?'↑':'↓'):'↕'}
 function renderList(){
  var S=SCHEMA[view];
  $('#app').innerHTML=topHTML(S.label,S.sub,'<button class="btn pri" data-a="add" type="button">+ Add record</button>')+
-  '<div class="toolbar rise" style="--i:1"><div class="search">'+ico('search',15)+'<input id="q" type="search" placeholder="Search '+S.label.toLowerCase()+'" autocomplete="off"></div><span class="cnt" id="cnt"></span></div>'+
-  '<div class="tw rise" style="--i:2"><table id="tbl">'+headHTML(view)+bodyHTML(view,true)+'</table></div>';
+  '<div class="toolbar rise" style="--i:1"><div class="search"><input id="q" type="search" aria-label="Search '+esc(S.label.toLowerCase())+'" placeholder="Search '+esc(S.label.toLowerCase())+'" autocomplete="off"><button class="search-button" type="button" data-search-focus aria-label="Focus search for '+esc(S.label.toLowerCase())+'" title="Search '+esc(S.label.toLowerCase())+'">'+ico('search',15)+'</button></div><span class="cnt" id="cnt"></span></div>'+
+  '<div class="tw rise" style="--i:2"><table id="tbl" aria-label="'+esc(S.label)+'">'+headHTML(view)+bodyHTML(view,true)+'</table></div>';
  updCount();
 }
 function updCount(){var c=$('#cnt');if(c){var n=rowsFor(view).length,t=DB[view].length;c.textContent=n===t?t+' record'+(t===1?'':'s'):n+' of '+t+' records'}}
@@ -294,26 +780,33 @@ function refreshRows(){var t=$('#tbl');if(!t)return;t.innerHTML=headHTML(view)+b
 
 /* modal */
 var editing=null;
+var modalOpener=null;
 function field(c,val){
- var id='f_'+c.k,v=val==null?'':val,cls='fld'+(c.wide?' wide':''),h='<div class="'+cls+'"><label for="'+id+'">'+c.l+'</label>';
- if(c.t==='opts'){h+='<select id="'+id+'"><option value="">—</option>'+c.opts.map(function(o){return '<option'+(o===v?' selected':'')+'>'+o+'</option>'}).join('')+'</select>'}
- else if(c.t==='ref'&&DB[c.ref].length){var S=SCHEMA[c.ref];h+='<select id="'+id+'"><option value="">—</option>'+DB[c.ref].map(function(r){return '<option value="'+esc(r[S.pk])+'"'+(r[S.pk]==v?' selected':'')+'>'+esc(S.name(r))+'</option>'}).join('')+'</select>'}
- else{var type=c.t==='money'||c.t==='pct'?'number':c.t==='int'||c.t==='ref'||c.t==='stock'?'number':c.t==='date'||c.t==='expiry'?'date':c.t==='datetime'?'datetime-local':c.t==='tel'?'tel':'text';
-  var st=c.t==='money'||c.t==='pct'?' step="0.01"':'';h+='<input id="'+id+'" type="'+type+'"'+st+' value="'+esc(v)+'">'}
+ var id='f_'+c.k,v=val==null?'':val,cls='fld'+(c.wide?' wide':''),required=c.req?' required':'',h='<div class="'+cls+'"><label for="'+id+'">'+c.l+'</label>';
+ if(c.t==='opts'){h+='<select id="'+id+'"'+required+'><option value="">—</option>'+c.opts.map(function(o){return '<option'+(o===v?' selected':'')+'>'+o+'</option>'}).join('')+'</select>'}
+ else if(c.t==='ref'&&DB[c.ref].length){var S=SCHEMA[c.ref];h+='<select id="'+id+'"'+required+'><option value="">—</option>'+DB[c.ref].map(function(r){return '<option value="'+esc(r[S.pk])+'"'+(r[S.pk]==v?' selected':'')+'>'+esc(S.name(r))+'</option>'}).join('')+'</select>'}
+ else{var type=c.t==='email'?'email':c.t==='money'||c.t==='pct'||c.t==='int'||c.t==='ref'||c.t==='stock'?'number':c.t==='date'||c.t==='expiry'?'date':c.t==='datetime'?'datetime-local':c.t==='tel'?'tel':'text';
+  var numeric=['money','pct','int','ref','stock'].indexOf(c.t)>-1,st=numeric?' min="0"'+(c.t==='pct'?' max="100"':'')+' step="'+(c.t==='money'||c.t==='pct'?'0.01':'1')+'"':'';
+  h+='<input id="'+id+'" type="'+type+'"'+required+st+' value="'+esc(v)+'">'}
  return h+'</div>';
 }
 function openModal(id){
  var S=SCHEMA[view],rec=null;
  if(id!=null){rec=DB[view].filter(function(r){return String(r[S.pk])===String(id)})[0]}
- editing=rec;
- var h='<h3>'+(rec?'Edit':'Add')+' '+S.label.replace(/s$/,'').toLowerCase()+'</h3><div class="fg">';
+ var chat=$('#stock-chat');if(chat.classList.contains('open')){var chatFocused=chat.contains(document.activeElement);setChatOpen(false);if(chatFocused)$('#chat-toggle').focus()}
+ modalOpener=document.activeElement;editing=rec;
+ var h='<h3 id="modal-title">'+(rec?'Edit':'Add')+' '+S.label.replace(/s$/,'').toLowerCase()+'</h3><div class="fg">';
  S.cols.forEach(function(c){var v=rec?rec[c.k]:(c.def||'');if(!rec&&c.t==='date'&&(c.k==='TransactionDate'||c.k==='Payment_Date'))v=new Date().toISOString().slice(0,10);h+=field(c,v)});
- h+='</div><div class="err" id="err"></div><div class="mf"><button class="btn" data-a="cancel" type="button">Cancel</button><button class="btn pri" data-a="save" type="button">Save</button></div>';
+ h+='</div><div class="err" id="err" role="alert" aria-live="polite"></div><div class="mf"><button class="btn" data-a="cancel" type="button">Cancel</button><button class="btn pri" data-a="save" type="button">Save</button></div>';
  $('#md').innerHTML=h;$('#ov').classList.add('show');
  var f=$('#md input,#md select');if(f)f.focus();
  if(view==='sale-items'){var pid=$('#f_Product_ID');if(pid)pid.addEventListener('change',function(){var p=DB.products.filter(function(x){return x.product_id==pid.value})[0];if(p){$('#f_Product_Name').value=p.product_name;$('#f_Unit_Price').value=p.price}})}
 }
-function closeModal(){$('#ov').classList.remove('show')}
+function closeModal(restoreFocus){
+ $('#ov').classList.remove('show');
+ var opener=modalOpener;modalOpener=null;
+ if(restoreFocus!==false&&opener&&opener.isConnected)opener.focus();
+}
 function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('show')},2200)}
 function setChatOpen(open){
  var panel=$('#stock-chat'),toggle=$('#chat-toggle');
@@ -364,56 +857,148 @@ function sendChatMessage(text){
  $('#chat-prompts').hidden=true;$('#chat-input').value='';
 }
 function saveModal(){
- var S=SCHEMA[view],rec={},bad='';
+ var S=SCHEMA[view],rec={},bad='',message;
  S.cols.forEach(function(c){var el=$('#f_'+c.k);if(!el)return;var v=el.value;
-  if(c.req&&!v.trim())bad=c.l+' is required.';
-  if(['money','pct','int','stock'].indexOf(c.t)>-1||c.t==='ref'){v=v===''?'':Number(v);if(v!==''&&isNaN(v))bad=c.l+' must be a number.'}
+  if(c.req&&!v.trim()&&!bad)bad=c.l+' is required.';
+  if(c.t==='email'&&v&&!el.validity.valid&&!bad)bad=c.l+' must be a valid email address.';
+  if(['money','pct','int','ref','stock'].indexOf(c.t)>-1&&v!==''){
+   var n=Number(v);
+   if(!Number.isFinite(n)&&!bad)bad=c.l+' must be a number.';
+   else if(n<0&&!bad)bad=c.l+' cannot be negative.';
+   else if(['int','ref','stock'].indexOf(c.t)>-1&&!Number.isInteger(n)&&!bad)bad=c.l+' must be a whole number.';
+   else if(c.t==='pct'&&n>100&&!bad)bad=c.l+' cannot exceed 100.';
+   v=n;
+  }
   rec[c.k]=v});
  if(bad){$('#err').textContent=bad;return}
- if(editing){Object.keys(rec).forEach(function(k){editing[k]=rec[k]});toast('Changes saved')}
+ if(editing){Object.keys(rec).forEach(function(k){editing[k]=rec[k]});message='Changes saved'}
  else{var mx=0;DB[view].forEach(function(r){if(+r[S.pk]>mx)mx=+r[S.pk]});rec[S.pk]=mx+1;
   if(view==='stock-moves'){var p=DB.products.filter(function(x){return x.product_id==rec.ProductID})[0],q=+rec.Quantity||0;
    if(p){if(rec.TransactionType==='IN')p.quantity=(+p.quantity||0)+q;else if(rec.TransactionType==='OUT')p.quantity=Math.max(0,(+p.quantity||0)-q)}}
-  DB[view].push(rec);toast('Record added')}
- save();closeModal();buildNav();renderList();
+  DB[view].push(rec);message='Record added'}
+ var persisted=save();
+ closeModal(false);buildNav();renderList();
+ var heading=$('#app h1');if(heading){heading.setAttribute('tabindex','-1');heading.focus()}
+ toast(persisted?message:message+'; changes could not be saved locally.');
 }
 
 /* events */
-document.addEventListener('click',function(e){
+listen(document,'click',function(e){
  var t=e.target.closest('[data-a],th[data-k]');if(!t)return;
- if(t.tagName==='TH'){var k=t.dataset.k;state.sort=state.sort&&state.sort.k===k?{k:k,dir:-state.sort.dir}:{k:k,dir:1};refreshRows();return}
+ if(t.tagName==='TH'){var k=t.dataset.k;state.sort=state.sort&&state.sort.k===k?{k:k,dir:-state.sort.dir}:{k:k,dir:1};refreshRows();
+  var headers=document.querySelectorAll('#tbl th[data-k]');for(var i=0;i<headers.length;i++){if(headers[i].dataset.k===k){headers[i].querySelector('button').focus();break}}return}
  var a=t.dataset.a;
  if(a==='add')openModal();
  else if(a==='edit')openModal(t.dataset.id);
  else if(a==='cancel')closeModal();
  else if(a==='save')saveModal();
+ else if(a==='logout')logOut();
+ else if(a==='account-delete-confirm')confirmAccountDelete();
  else if(a==='del'){
-  if(!t.classList.contains('armed')){t.classList.add('armed');t.textContent='Sure?';setTimeout(function(){if(t.isConnected){t.classList.remove('armed');t.textContent='Delete'}},2500);return}
-  var S=SCHEMA[view];DB[view]=DB[view].filter(function(r){return String(r[S.pk])!==t.dataset.id});save();buildNav();refreshRows();toast('Record deleted');
+  if(!t.classList.contains('armed')){
+   var deleteLabel=t.getAttribute('aria-label'),deleteTitle=t.title;
+   t.classList.add('armed');t.textContent='Sure?';
+   t.setAttribute('aria-label','Confirm deletion of record #'+t.dataset.id);t.title='Confirm deletion of record #'+t.dataset.id;
+   setTimeout(function(){if(t.isConnected){t.classList.remove('armed');t.innerHTML=tableActionIcon('trash');t.setAttribute('aria-label',deleteLabel);t.title=deleteTitle}},2500);return
+  }
+  var S=SCHEMA[view];  DB[view]=DB[view].filter(function(r){return String(r[S.pk])!==t.dataset.id});
+  var persisted=save();buildNav();refreshRows();toast(persisted?'Record deleted':'Record deleted for this visit only; changes could not be saved locally.');
  }
 });
-$('#ov').addEventListener('mousedown',function(e){if(e.target.id==='ov')closeModal()});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
-document.addEventListener('input',function(e){if(e.target.id==='q'){state.q=e.target.value;refreshRows()}});
-document.addEventListener('click',function(e){
+listen(document,'click',function(e){
+ var button=e.target.closest('[data-search-focus]');if(!button)return;
+ var input=button.parentElement.querySelector('#q');if(input)input.focus();
+});
+listen(document,'click',function(e){
+ var tab=e.target.closest('[data-account-tab]');
+ if(tab){setAccountTab(tab.dataset.accountTab,false);return}
+ if(e.target.closest('[data-account-cancel]')){
+  var form=$('#account-profile-form');form.reset();clearAccountErrors(form);$('#account-name').focus();return;
+ }
+ if(e.target.closest('[data-account-logout-others]')){logoutOtherDevices();return}
+ if(e.target.closest('[data-account-export]')){exportAccountData();return}
+ if(e.target.closest('[data-account-delete]'))openAccountDeleteModal();
+});
+listen($('#ov'),'mousedown',function(e){if(e.target.id==='ov')closeModal()});
+listen(document,'keydown',function(e){
+ var tab=e.target.closest&&e.target.closest('[data-account-tab]');
+ if(tab){
+  var tabs=Array.prototype.slice.call(document.querySelectorAll('[data-account-tab]')),index=tabs.indexOf(tab),next=index;
+  if(e.key==='ArrowRight')next=(index+1)%tabs.length;
+  else if(e.key==='ArrowLeft')next=(index+tabs.length-1)%tabs.length;
+  else if(e.key==='Home')next=0;
+  else if(e.key==='End')next=tabs.length-1;
+  if(next!==index){e.preventDefault();setAccountTab(tabs[next].dataset.accountTab,true);return}
+ }
+ var overlay=$('#ov');
+ if(overlay.classList.contains('show')){
+  if(e.key==='Escape'){e.preventDefault();closeModal();return}
+  if(e.key==='Tab'){
+   var focusable=Array.prototype.slice.call(document.querySelectorAll('#md input:not([disabled]),#md select:not([disabled]),#md button:not([disabled])'));
+   if(!focusable.length){e.preventDefault();return}
+   if(e.shiftKey&&document.activeElement===focusable[0]){e.preventDefault();focusable[focusable.length-1].focus()}
+   else if(!e.shiftKey&&document.activeElement===focusable[focusable.length-1]){e.preventDefault();focusable[0].focus()}
+  }
+  return;
+ }
+ if(e.key==='Escape'&&$('#stock-chat').classList.contains('open')){e.preventDefault();setChatOpen(false);$('#chat-toggle').focus()}
+});
+listen(document,'input',function(e){
+ if(e.target.id==='q'){state.q=e.target.value;refreshRows()}
+ if(e.target.matches&&e.target.matches('[data-account-field]')){
+  var error=$('#'+e.target.id+'-error');if(error)error.textContent='';
+  e.target.removeAttribute('aria-invalid');
+ }
+ if(e.target.id==='account-new-password'||e.target.id==='account-repeat-password')updatePasswordIndicators();
+});
+listen(document,'change',function(e){
+ if(e.target.matches&&e.target.matches('[data-account-notification]'))updateNotification(e.target);
+ if(e.target.matches&&e.target.matches('[data-account-field]')){
+  var error=$('#'+e.target.id+'-error');if(error)error.textContent='';
+  e.target.removeAttribute('aria-invalid');
+ }
+});
+listen(document,'submit',function(e){
+ if(e.target.id==='account-profile-form'){e.preventDefault();saveProfile(e.target)}
+ else if(e.target.id==='account-preferences-form'){e.preventDefault();updateSettings(e.target)}
+ else if(e.target.id==='account-password-form'){e.preventDefault();changePassword(e.target)}
+});
+listen(document,'click',function(e){
+ var control=e.target.closest('[data-carousel-scroll]');if(!control)return;
+ var carousel=$('#dashboard-metrics'),direction=Number(control.dataset.carouselScroll);
+ if(!carousel||!Number.isFinite(direction))return;
+ var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ carousel.scrollBy({left:Math.max(220,carousel.clientWidth*.82)*direction,behavior:reduced?'auto':'smooth'});
+});
+listen(document,'pointermove',function(e){
+ if(e.pointerType==='touch'||!e.target.closest)return;
+ var card=e.target.closest('.holo-card');if(!card)return;
+ var bounds=card.getBoundingClientRect(),x=(e.clientX-bounds.left)/bounds.width,y=(e.clientY-bounds.top)/bounds.height;
+ card.style.setProperty('--shine-x',(x*100).toFixed(1)+'%');
+ card.style.setProperty('--shine-y',(y*100).toFixed(1)+'%');
+ card.style.setProperty('--tilt-x',((.5-y)*6).toFixed(2)+'deg');
+ card.style.setProperty('--tilt-y',((x-.5)*6).toFixed(2)+'deg');
+});
+listen(document,'pointerout',function(e){
+ var card=e.target.closest&&e.target.closest('.holo-card');if(!card||card.contains(e.relatedTarget))return;
+ card.style.setProperty('--tilt-x','0deg');
+ card.style.setProperty('--tilt-y','0deg');
+});
+listen(window,'resize',updateCarouselControls);
+listen(document,'click',function(e){
  var button=e.target.closest('[data-chart-range]');if(!button)return;
  chartRange=button.dataset.chartRange;
  document.querySelectorAll('[data-chart-range]').forEach(function(b){b.setAttribute('aria-pressed',String(b===button))});
  $('#sales-chart').innerHTML=trendChartHTML(chartRange);
 });
-$('#chat-toggle').addEventListener('click',function(){setChatOpen($('#stock-chat').getAttribute('aria-hidden')==='true')});
-$('#chat-form').addEventListener('submit',function(e){e.preventDefault();sendChatMessage($('#chat-input').value)});
-document.addEventListener('click',function(e){
+listen($('#chat-toggle'),'click',function(){setChatOpen($('#stock-chat').getAttribute('aria-hidden')==='true')});
+listen($('#chat-form'),'submit',function(e){e.preventDefault();sendChatMessage($('#chat-input').value)});
+listen(document,'click',function(e){
  var close=e.target.closest('[data-chat="close"]'),prompt=e.target.closest('[data-prompt]'),link=e.target.closest('[data-chat-link]');
  if(close){setChatOpen(false);$('#chat-toggle').focus()}
  else if(prompt){sendChatMessage(prompt.dataset.prompt)}
- else if(link){setChatOpen(false)}
+ else if(link){setChatOpen(false);$('#chat-toggle').focus()}
 });
-var rs=$('#reset');
-rs.addEventListener('click',function(){
- if(!rs.dataset.armed){rs.dataset.armed='1';rs.textContent='Click again to confirm';setTimeout(function(){rs.dataset.armed='';rs.textContent='Reset demo data'},2500);return}
- rs.dataset.armed='';rs.textContent='Reset demo data';DB=seed();save();render();toast('Demo data restored');
-});
-window.addEventListener('hashchange',route);
+listen(window,'hashchange',route);
 route();
 })();

@@ -1,0 +1,247 @@
+<div class="landing-page">
+  <header class="landing-header">
+    <nav class="landing-nav" aria-label="Main navigation">
+      <a class="landing-brand" routerLink="/" aria-label="StockWise home">
+        <img src="/stockwise-logo.svg" alt="" width="38" height="38" />
+        <span>StockWise</span>
+      </a>
+      <div class="landing-nav-links">
+        <a href="#features">What you can do</a>
+        <a href="#workflow">How it works</a>
+        <a href="#about">About the demo</a>
+      </div>
+      <a class="landing-login" routerLink="/login">
+        Log in
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" /></svg>
+      </a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="landing-hero">
+      <div class="hero-copy">
+        <span class="hero-kicker"><span></span> INVENTORY, WITH INTENTION</span>
+        <h1>Know what you have.<br /><em>Move with confidence.</em></h1>
+        <p class="hero-description">
+          StockWise brings products, suppliers, sales and stock movements into one clear workspace
+          so you can spend less time searching and more time moving your business forward.
+        </p>
+        <div class="hero-actions">
+          <a class="button-primary" routerLink="/login">
+            Explore the demo
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" /></svg>
+          </a>
+          <a class="button-secondary" href="#features">Discover StockWise</a>
+        </div>
+        <p class="demo-note"><span></span> Free interactive demo · No account required</p>
+      </div>
+
+      <div
+        class="hero-visual"
+        role="img"
+        aria-label="Illustration of the StockWise inventory dashboard with product and stock summaries"
+      >
+        <div class="visual-glow"></div>
+        <div class="floating-note note-stock">
+          <span class="note-icon stock-icon">↗</span
+          ><span><b>Stock, in view</b><small>Know what needs attention</small></span>
+        </div>
+        <div class="dashboard-preview">
+          <div class="preview-topbar">
+            <div class="preview-brand">
+              <img src="/stockwise-logo.svg" alt="" width="25" height="25" /><span>StockWise</span>
+            </div>
+            <span class="preview-demo">SAMPLE DATA</span>
+          </div>
+          <div class="preview-heading">
+            <div>
+              <small>MONDAY, YOUR WAY</small>
+              <h2>Good morning</h2>
+              <p>Here’s your inventory at a glance.</p>
+            </div>
+            <span class="preview-avatar">S</span>
+          </div>
+          <div class="preview-stats">
+            <article>
+              <span>Total products</span><strong>9</strong><small>In the demo catalog</small>
+            </article>
+            <article>
+              <span>Restock alerts</span><strong class="attention-count">3</strong
+              ><small>At or below 15 units</small>
+            </article>
+          </div>
+          <div class="preview-chart">
+            <div class="chart-heading">
+              <div><span>INVENTORY MOVEMENT</span><strong>Steady progress</strong></div>
+              <span class="chart-period">LAST 7 DAYS</span>
+            </div>
+            <svg viewBox="0 0 440 100" preserveAspectRatio="none" aria-hidden="true">
+              <path class="chart-grid" d="M0 20h440M0 50h440M0 80h440" />
+              <path
+                class="chart-area"
+                d="M0 76 C34 68 42 79 72 61 S119 70 148 47 S198 62 224 40 S271 52 302 31 S354 48 380 20 S418 35 440 12 V100 H0Z"
+              />
+              <path
+                class="chart-line"
+                d="M0 76 C34 68 42 79 72 61 S119 70 148 47 S198 62 224 40 S271 52 302 31 S354 48 380 20 S418 35 440 12"
+              />
+              <circle cx="380" cy="20" r="4" />
+            </svg>
+            <div class="chart-days">
+              <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span
+              ><span>SAT</span><span>SUN</span>
+            </div>
+          </div>
+          <div class="preview-products">
+            <div class="products-heading">
+              <strong>Stock to review</strong><span>VIEW ALL&nbsp; →</span>
+            </div>
+            <div class="product-row">
+              <span class="product-dot dot-terracotta"></span><span>Printer · 10 units</span
+              ><span class="stock-low">Low stock</span>
+            </div>
+            <div class="product-row">
+              <span class="product-dot dot-sand"></span><span>Laptop · 20 units</span
+              ><span class="stock-good">In stock</span>
+            </div>
+          </div>
+        </div>
+        <div class="floating-note note-sales">
+          <span class="note-icon sales-icon">✓</span
+          ><span><b>From stock to sale</b><small>Keep the details connected</small></span>
+        </div>
+        <span class="visual-spark spark-one"></span><span class="visual-spark spark-two"></span>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="StockWise capabilities">
+      <span>ONE WORKSPACE</span><i></i><span>CONNECTED INVENTORY</span><i></i
+      ><span>LOCAL DEMO DATA</span><i></i><span>BUILT FOR CLARITY</span>
+    </section>
+
+    <section class="features-section" id="features">
+      <div class="section-intro">
+        <span class="section-kicker">A CLEARER WAY TO WORK</span>
+        <h2>All the moving parts.<br /><em>One thoughtful view.</em></h2>
+        <p>
+          Bring everyday inventory work together with a practical toolkit designed to keep the
+          details in reach.
+        </p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <span class="feature-icon icon-inventory"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
+              <path d="m4 7.5 8 4.6 8-4.6M12 12v9" /></svg
+          ></span>
+          <span class="feature-number">01 / CATALOG</span>
+          <h3>A catalog you can count on</h3>
+          <p>
+            Keep product details, categories, prices and stock levels together. Find what you need
+            without digging through disconnected lists.
+          </p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon icon-partners"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6m3-3h-6"
+              /></svg
+          ></span>
+          <span class="feature-number">02 / PARTNERS</span>
+          <h3>Keep your network close</h3>
+          <p>
+            See suppliers, customers and team records alongside the work they support, so every
+            relationship has a little more context.
+          </p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon icon-movements"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 7h14l-3 3m3-3-3-3M17 17H3l3 3m-3-3 3-3" /></svg
+          ></span>
+          <span class="feature-number">03 / MOVEMENT</span>
+          <h3>Follow every stock move</h3>
+          <p>
+            Track sales, purchases, payments and warehouse movements to understand how items flow
+            through your business.
+          </p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon icon-insights"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 19V5m0 14h17M8 15l4-4 3 2 6-7" /></svg
+          ></span>
+          <span class="feature-number">04 / OVERVIEW</span>
+          <h3>Make the next step visible</h3>
+          <p>
+            Use the dashboard, search and summaries to spot low stock, review activity and make
+            day-to-day decisions with more clarity.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="workflow-section" id="workflow">
+      <div class="workflow-copy">
+        <span class="section-kicker">MADE FOR THE DAILY RHYTHM</span>
+        <h2>Less switching.<br /><em>More knowing.</em></h2>
+        <p>
+          StockWise keeps the small but important jobs connected—from adding a product to checking a
+          sale—so your team can stay in its flow.
+        </p>
+        <a class="text-link" routerLink="/login"
+          >Take a look inside <span aria-hidden="true">→</span></a
+        >
+      </div>
+      <div class="workflow-steps">
+        <article>
+          <span class="step-index">01</span>
+          <div>
+            <h3>Start with the full picture</h3>
+            <p>Open a dashboard that brings key stock and sales signals together.</p>
+          </div>
+        </article>
+        <article>
+          <span class="step-index">02</span>
+          <div>
+            <h3>Find and update records</h3>
+            <p>Search your catalog and manage products, partners and locations.</p>
+          </div>
+        </article>
+        <article>
+          <span class="step-index">03</span>
+          <div>
+            <h3>Keep the story connected</h3>
+            <p>Review purchases, sales and stock movements in one workspace.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="about-section" id="about">
+      <div class="about-mark"><img src="/stockwise-logo.svg" alt="" width="52" height="52" /></div>
+      <div class="about-copy">
+        <span class="section-kicker">A HANDS-ON PREVIEW</span>
+        <h2>Explore StockWise at your own pace.</h2>
+        <p>
+          This is an interactive demo, not a live business account. You can explore the dashboard
+          with sample inventory; changes are kept in your browser and can be reset at any time.
+        </p>
+      </div>
+      <a class="button-light" routerLink="/login"
+        >Enter the demo <span aria-hidden="true">→</span></a
+      >
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <a class="landing-brand" routerLink="/" aria-label="StockWise home">
+      <img src="/stockwise-logo.svg" alt="" width="30" height="30" />
+      <span>StockWise</span>
+    </a>
+    <span>Thoughtful tools for everyday inventory.</span>
+    <a routerLink="/login">Log in to the demo <span aria-hidden="true">→</span></a>
+  </footer>
+</div>

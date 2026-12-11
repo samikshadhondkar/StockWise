@@ -1,76 +1,808 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1d7a5b">
-<title>Admin sign in · StockWise</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/styles.css">
-</head>
-<body class="admin-login-page">
-<main class="admin-login">
-  <section class="admin-welcome" aria-labelledby="welcome-title">
-    <a class="admin-brand" href="dashboard.html" aria-label="StockWise dashboard">
-      <span class="mark"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span>
-      StockWise
-    </a>
-    <div class="welcome-copy">
-      <span class="admin-eyebrow"><i></i> ADMIN PORTAL</span>
-      <h1 id="welcome-title">Your inventory,<br>in good hands.</h1>
-      <p>Sign in to manage products, track stock, and keep your business moving.</p>
-    </div>
-    <div class="admin-art" aria-hidden="true">
-      <div class="art-orbit orbit-one"></div>
-      <div class="art-orbit orbit-two"></div>
-      <div class="art-card">
-        <div class="art-card-head"><span>Inventory health</span><i></i></div>
-        <div class="art-score">98<span>%</span></div>
-        <div class="art-caption">Everything in balance</div>
-        <div class="art-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#D97745" />
+    <title>StockWise | Inventory, in control</title>
+    <script>
+      (function () {
+        var path = window.location.pathname.replace(/\/$/, "");
+        var basePath = /\/StockWise$/i.test(path) ? path + "/" : "/";
+        document.write('<base href="' + basePath + '">');
+      })();
+    </script>
+    <script>
+      if (
+        !window.location.hash &&
+        window.matchMedia &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        document.documentElement.classList.add("show-brand-splash");
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="stockwise-angular/src/app/landing.css" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="stockwise-angular/public/stockwise-logo.svg"
+    />
+  </head>
+  <body class="site-entry">
+    <div
+      class="brand-splash"
+      id="brand-splash"
+      role="status"
+      aria-label="StockWise is getting ready"
+    >
+      <div class="splash-energy" aria-hidden="true">
+        <span class="splash-orbit orbit-one"></span>
+        <span class="splash-orbit orbit-two"></span>
+        <span class="splash-streak streak-one"></span>
+        <span class="splash-streak streak-two"></span>
+        <span class="splash-spark spark-one"></span>
+        <span class="splash-spark spark-two"></span>
+        <span class="splash-spark spark-three"></span>
+        <span class="splash-spark spark-four"></span>
       </div>
-      <span class="art-chip chip-top"><i></i> Stock levels healthy</span>
-      <span class="art-chip chip-bottom"><b>↗</b> Business at a glance</span>
+      <div class="splash-content">
+        <span class="splash-mark">
+          <svg
+            class="splash-electric"
+            viewBox="0 0 146 146"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              pathLength="1"
+              d="M27 8 18 23 27 27 12 47"
+            />
+            <path
+              pathLength="1"
+              d="M116 10 126 25 117 30 133 49"
+            />
+            <path
+              pathLength="1"
+              d="M13 99 24 106 17 120 31 138"
+            />
+            <path
+              pathLength="1"
+              d="M133 98 121 107 130 118 115 138"
+            />
+          </svg>
+          <img
+            src="stockwise-angular/public/stockwise-logo.svg"
+            alt=""
+            width="72"
+            height="72"
+          />
+        </span>
+        <p class="splash-name">Stock<span>Wise</span></p>
+        <p class="splash-tagline">Inventory, in control</p>
+        <span class="splash-loader" aria-hidden="true"><i></i></span>
+      </div>
+      <button class="splash-skip" id="skip-splash" type="button">
+        Skip intro
+      </button>
     </div>
-    <div class="admin-welcome-foot"><span class="dot"></span> Your store operations, thoughtfully organized.</div>
-  </section>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <div class="landing-page" id="landing-page">
+      <header class="landing-header">
+        <nav class="landing-nav" aria-label="Main navigation">
+          <a class="landing-brand" href="#home" aria-label="StockWise home">
+            <img
+              src="stockwise-angular/public/stockwise-logo.svg"
+              alt=""
+              width="38"
+              height="38"
+            />
+            <span>StockWise</span>
+          </a>
+          <div class="landing-nav-links">
+            <a href="#features">What you can do</a>
+            <a href="#workflow">How it works</a>
+            <a href="#about">About StockWise</a>
+            <a href="#suppliers">Suppliers</a>
+          </div>
+          <a class="landing-login" href="#login"
+            >Log in
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 10h11m-4-4 4 4-4 4" />
+            </svg>
+          </a>
+        </nav>
+      </header>
 
-  <section class="admin-form-side" aria-labelledby="login-title">
-    <div class="admin-form-wrap">
-      <a class="admin-back" href="dashboard.html"><span aria-hidden="true">←</span> Back to dashboard</a>
-      <div class="admin-mobile-brand">
-        <span class="mark"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span>
-        StockWise
-      </div>
-      <div class="admin-form-heading">
-        <span class="admin-lock" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3M12 14v3"/></svg></span>
-        <h2 id="login-title">Welcome back</h2>
-        <p>Sign in with your administrator account.</p>
-      </div>
-      <form class="admin-form" id="admin-login-form">
-        <div class="admin-field">
-          <label for="admin-email">Email address</label>
-          <input id="admin-email" name="email" type="email" placeholder="admin@yourcompany.com" autocomplete="username" required>
-        </div>
-        <div class="admin-field">
-          <div class="admin-password-label">
-            <label for="admin-password">Password</label>
+      <main>
+        <section class="landing-hero" id="home">
+          <div class="hero-copy">
+            <span class="hero-kicker"
+              ><span></span> INVENTORY, WITH INTENTION</span
+            >
+            <h1>Know what you have.<br /><em>Move with confidence.</em></h1>
+            <p class="hero-description">
+              StockWise brings products, suppliers, sales and stock movements
+              into one clear workspace, so you can spend less time searching and
+              more time moving your business forward.
+            </p>
+            <div class="hero-actions">
+              <a class="button-secondary" href="#features"
+                >Discover StockWise</a
+              >
+            </div>
+            <p class="demo-note">
+              <span></span> One workspace · Clearer inventory decisions
+            </p>
           </div>
-          <div class="admin-password-input">
-            <input id="admin-password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
-            <button type="button" class="password-toggle" id="password-toggle" aria-label="Show password" aria-pressed="false">Show</button>
+          <div
+            class="hero-visual"
+            role="img"
+            aria-label="StockWise inventory dashboard preview"
+          >
+            <div class="visual-glow"></div>
+            <div class="floating-note note-stock">
+              <span class="note-icon stock-icon">↗</span
+              ><span
+                ><b>Stock, in view</b
+                ><small>Know what needs attention</small></span
+              >
+            </div>
+            <div class="dashboard-preview">
+              <div class="preview-topbar">
+                <div class="preview-brand">
+                  <img
+                    src="stockwise-angular/public/stockwise-logo.svg"
+                    alt=""
+                    width="25"
+                    height="25"
+                  /><span>StockWise</span>
+                </div>
+                <span class="preview-demo">INVENTORY SNAPSHOT</span>
+              </div>
+              <div class="preview-heading">
+                <div>
+                  <small>YOUR INVENTORY</small>
+                  <h2>Good morning</h2>
+                  <p>Here’s your stock at a glance.</p>
+                </div>
+                <span class="preview-avatar">S</span>
+              </div>
+              <div class="preview-stats">
+                <article>
+                  <span>Total products</span><strong>9</strong
+                  ><small>In your catalog</small>
+                </article>
+                <article>
+                  <span>Restock alerts</span
+                  ><strong class="attention-count">3</strong
+                  ><small>At or below 15 units</small>
+                </article>
+              </div>
+              <div class="preview-chart">
+                <div class="chart-heading">
+                  <div>
+                    <span>INVENTORY MOVEMENT</span>
+                    <strong>Steady progress</strong>
+                  </div>
+                  <span class="chart-period">LAST 7 DAYS</span>
+                </div>
+                <svg
+                  viewBox="0 0 440 100"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path class="chart-grid" d="M0 20h440M0 50h440M0 80h440" />
+                  <path
+                    class="chart-area"
+                    d="M0 76 C34 68 42 79 72 61 S119 70 148 47 S198 62 224 40 S271 52 302 31 S354 48 380 20 S418 35 440 12 V100 H0Z"
+                  />
+                  <path
+                    class="chart-line"
+                    d="M0 76 C34 68 42 79 72 61 S119 70 148 47 S198 62 224 40 S271 52 302 31 S354 48 380 20 S418 35 440 12"
+                  />
+                  <circle cx="380" cy="20" r="4" />
+                </svg>
+                <div class="chart-days">
+                  <span>MON</span><span>TUE</span><span>WED</span
+                  ><span>THU</span><span>FRI</span><span>SAT</span
+                  ><span>SUN</span>
+                </div>
+              </div>
+              <div class="preview-products">
+                <div class="products-heading">
+                  <strong>Stock to review</strong><span>STOCK CHECK</span>
+                </div>
+                <div class="product-row">
+                  <span class="product-dot dot-terracotta"></span
+                  ><span>Printer · 10 units</span
+                  ><span class="stock-low">Low stock</span>
+                </div>
+                <div class="product-row">
+                  <span class="product-dot dot-sand"></span
+                  ><span>Laptop · 20 units</span
+                  ><span class="stock-good">In stock</span>
+                </div>
+              </div>
+            </div>
+            <div class="floating-note note-sales">
+              <span class="note-icon sales-icon">✓</span
+              ><span
+                ><b>From stock to sale</b
+                ><small>Keep the details connected</small></span
+              >
+            </div>
+            <span class="visual-spark spark-one" aria-hidden="true"></span>
+            <span class="visual-spark spark-two" aria-hidden="true"></span>
           </div>
-        </div>
-        <button class="admin-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
-        <p class="admin-status" id="admin-status" role="status" aria-live="polite"></p>
-      </form>
-      <div class="admin-demo-note"><span aria-hidden="true">i</span><p>Demo mode: any valid email and non-empty password opens the dashboard. No authentication is performed and credentials are not sent or stored.</p></div>
-      <p class="admin-security"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg> Protected access for authorized administrators</p>
+        </section>
+        <section class="trust-strip" aria-label="StockWise capabilities">
+          <span>ONE WORKSPACE</span><i></i><span>CONNECTED INVENTORY</span
+          ><i></i><span>BROWSER-LOCAL DATA</span><i></i
+          ><span>BUILT FOR CLARITY</span>
+        </section>
+        <section class="features-section" id="features">
+          <div class="section-intro">
+            <span class="section-kicker">A CLEARER WAY TO WORK</span>
+            <h2>All the moving parts.<br /><em>One thoughtful view.</em></h2>
+            <p>
+              Bring everyday inventory work together with a practical toolkit
+              designed to keep the details in reach.
+            </p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <span class="feature-icon icon-inventory"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
+                  <path d="m4 7.5 8 4.6 8-4.6M12 12v9" /></svg
+              ></span>
+              <span class="feature-number">01 / CATALOG</span>
+              <h3>A catalog you can count on</h3>
+              <p>
+                Keep product details, categories, prices and stock levels
+                together in one searchable place.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon icon-partners"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6m3-3h-6"
+                  /></svg
+              ></span>
+              <span class="feature-number">02 / PARTNERS</span>
+              <h3>Keep your network close</h3>
+              <p>
+                See suppliers, customers and team records alongside the work
+                they support.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon icon-movements"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 7h14l-3 3m3-3-3-3M17 17H3l3 3m-3-3 3-3" /></svg
+              ></span>
+              <span class="feature-number">03 / MOVEMENT</span>
+              <h3>Follow every stock move</h3>
+              <p>
+                Track sales, purchases, payments and warehouse movements in one
+                workspace.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon icon-insights"
+                ><svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 19V5m0 14h17M8 15l4-4 3 2 6-7" /></svg
+              ></span>
+              <span class="feature-number">04 / OVERVIEW</span>
+              <h3>Make the next step visible</h3>
+              <p>
+                Review dashboard summaries and spot items that may need
+                attention.
+              </p>
+            </article>
+          </div>
+        </section>
+        <section class="workflow-section" id="workflow">
+          <div class="workflow-copy">
+            <span class="section-kicker">MADE FOR THE DAILY RHYTHM</span>
+            <h2>Less switching.<br /><em>More knowing.</em></h2>
+            <p>
+              From adding a product to checking a sale, keep the small but
+              important jobs connected.
+            </p>
+            <a class="text-link" href="#login"
+              >Take a look inside <span aria-hidden="true">→</span></a
+            >
+          </div>
+          <div class="workflow-steps">
+            <article>
+              <span class="step-index">01</span>
+              <div>
+                <h3>Start with the full picture</h3>
+                <p>See key stock and sales signals on the dashboard.</p>
+              </div>
+            </article>
+            <article>
+              <span class="step-index">02</span>
+              <div>
+                <h3>Find and update records</h3>
+                <p>
+                  Search your catalog and manage products, partners and
+                  locations.
+                </p>
+              </div>
+            </article>
+            <article>
+              <span class="step-index">03</span>
+              <div>
+                <h3>Keep the story connected</h3>
+                <p>Review purchases, sales and stock movements together.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section
+          class="features-section insights-section"
+          id="signals"
+          aria-labelledby="signals-title"
+        >
+          <div class="section-intro">
+            <span class="section-kicker">THE SIGNALS THAT MATTER</span>
+            <h2 id="signals-title">
+              See what is changing.<br /><em>Know where to look next.</em>
+            </h2>
+            <p>
+              Turn everyday inventory records into a useful picture of stock
+              health, sales, product mix and movement.
+            </p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <span class="feature-icon icon-inventory" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" />
+                </svg>
+              </span>
+              <span class="feature-number">01 / STOCK HEALTH</span>
+              <h3>Catch low stock early</h3>
+              <p>
+                See products at or below the restock line alongside their
+                current quantities.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon icon-partners" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 17 9 11l4 4 8-9M15 6h6v6" />
+                </svg>
+              </span>
+              <span class="feature-number">02 / SALES PULSE</span>
+              <h3>Follow revenue over time</h3>
+              <p>
+                Review recorded invoice revenue across 7-day, 30-day and
+                all-time views.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon icon-movements" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 3v9h9M20.5 15A9 9 0 1 1 9 3.5" />
+                </svg>
+              </span>
+              <span class="feature-number">03 / INVENTORY MIX</span>
+              <h3>Understand your categories</h3>
+              <p>
+                Compare how inventory value is distributed across product
+                categories.
+              </p>
+            </article>
+            <article class="feature-card">
+              <span class="feature-icon icon-insights" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M7 7h14l-3 3m3-3-3-3M17 17H3l3 3m-3-3 3-3" />
+                </svg>
+              </span>
+              <span class="feature-number">04 / MOVEMENT LOG</span>
+              <h3>Trace recent stock changes</h3>
+              <p>
+                Review the latest stock entries on the dashboard and open the
+                full movement log when you need more detail.
+              </p>
+            </article>
+          </div>
+        </section>
+        <section class="faq-section" id="faq" aria-labelledby="faq-title">
+          <div class="section-intro faq-intro">
+            <span class="section-kicker">A FEW USEFUL DETAILS</span>
+            <h2 id="faq-title">Clear answers for everyday stock work.</h2>
+            <p>
+              Get to know how the different parts of StockWise fit together.
+            </p>
+          </div>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>
+                What can I manage in one place?
+                <span class="faq-toggle" aria-hidden="true">+</span>
+              </summary>
+              <p>
+                Keep products and categories, suppliers and customers, team
+                records, warehouses, sales, purchases, payments and stock
+                movements together.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>
+                How does StockWise help me notice low stock?
+                <span class="faq-toggle" aria-hidden="true">+</span>
+              </summary>
+              <p>
+                The dashboard lists products at or below the restock line, so
+                you can review quantities before planning what to replenish.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>
+                What do the sales charts show?
+                <span class="faq-toggle" aria-hidden="true">+</span>
+              </summary>
+              <p>
+                Follow daily revenue from recorded invoices over 7-day,
+                30-day or all-time ranges. Cancelled invoices are excluded.
+              </p>
+            </details>
+            <details class="faq-item">
+              <summary>
+                Can I review stock changes later?
+                <span class="faq-toggle" aria-hidden="true">+</span>
+              </summary>
+              <p>
+                Recent stock movements appear on the dashboard, and the full
+                movement log keeps the individual entries easy to find.
+              </p>
+            </details>
+          </div>
+        </section>
+        <section class="about-section" id="about">
+          <div class="about-mark">
+            <img
+              src="stockwise-angular/public/stockwise-logo.svg"
+              alt=""
+              width="52"
+              height="52"
+            />
+          </div>
+          <div class="about-copy">
+            <span class="section-kicker">ABOUT STOCKWISE</span>
+            <h2>Explore StockWise at your own pace.</h2>
+            <p>
+              Inventory updates are saved in this browser.
+            </p>
+          </div>
+          <a class="button-light" href="#login"
+            >Sign in <span aria-hidden="true">→</span></a
+          >
+        </section>
+        <section
+          class="supplier-section"
+          id="suppliers"
+          aria-labelledby="supplier-heading"
+        >
+          <div class="supplier-section-heading">
+            <div>
+              <span class="section-kicker">ILLUSTRATIVE SUPPLIER NETWORK</span>
+              <h2 id="supplier-heading">
+                Good work is <em>better connected.</em>
+              </h2>
+            </div>
+          </div>
+          <div class="supplier-logo-panel">
+            <div class="supplier-logo-grid">
+              <div class="supplier-logo-track">
+                <ul
+                  class="supplier-logo-group"
+                  aria-label="Illustrative supplier brands"
+                >
+                  <li class="supplier-logo">
+                    <span class="supplier-mark mark-copper" aria-hidden="true"
+                      >AA</span
+                    >
+                    <span
+                      ><strong>ALDER &amp; ASH</strong
+                      ><small>PROVISIONS</small></span
+                    >
+                  </li>
+                  <li class="supplier-logo">
+                    <span class="supplier-mark mark-moss" aria-hidden="true"
+                      >FH</span
+                    >
+                    <span
+                      ><strong>FIELDHOUSE</strong
+                      ><small>FRESH GOODS</small></span
+                    >
+                  </li>
+                  <li class="supplier-logo">
+                    <span class="supplier-mark mark-blue" aria-hidden="true"
+                      >NL</span
+                    >
+                    <span
+                      ><strong>NORTHLINE</strong
+                      ><small>DISTRIBUTION</small></span
+                    >
+                  </li>
+                  <li class="supplier-logo">
+                    <span class="supplier-mark mark-plum" aria-hidden="true"
+                      >CL</span
+                    >
+                    <span
+                      ><strong>COPPERLEAF</strong
+                      ><small>PANTRY CO.</small></span
+                    >
+                  </li>
+                  <li class="supplier-logo">
+                    <span class="supplier-mark mark-gold" aria-hidden="true"
+                      >BH</span
+                    >
+                    <span
+                      ><strong>BLUE HARBOR</strong
+                      ><small>WHOLESALE</small></span
+                    >
+                  </li>
+                  <li class="supplier-logo">
+                    <span class="supplier-mark mark-teal" aria-hidden="true"
+                      >CT</span
+                    >
+                    <span
+                      ><strong>COMMON TABLE</strong
+                      ><small>SUPPLY CO.</small></span
+                    >
+                  </li>
+                </ul>
+                <ul class="supplier-logo-group" aria-hidden="true">
+                  <li class="supplier-logo">
+                    <span class="supplier-mark mark-copper" aria-hidden="true"
+                      >AA</span
+                    >
+                    <span
+                      ><strong>ALDER &amp; ASH</strong
+                      ><small>PROVISIONS</small></span
+                    >
+                  </li>
+                  <li class="supplier-logo">
+                    <span class="supplier-mark mark-moss" aria-hidden="true"
+                      >FH</span
+                    >
+                    <span
+                      ><strong>FIELDHOUSE</strong
+                      ><small>FRESH GOODS</small></span
+                    >
+                  </li>
+                  <li class="supplier-logo">
+                    <span class="supplier-mark mark-blue" aria-hidden="true"
+                      >NL</span
+                    >
+                    <span
+                      ><strong>NORTHLINE</strong
+                      ><small>DISTRIBUTION</small></span
+                    >
+                  </li>
+                  <li class="supplier-logo">
+                    <span class="supplier-mark mark-plum" aria-hidden="true"
+                      >CL</span
+                    >
+                    <span
+                      ><strong>COPPERLEAF</strong
+                      ><small>PANTRY CO.</small></span
+                    >
+                  </li>
+                  <li class="supplier-logo">
+                    <span class="supplier-mark mark-gold" aria-hidden="true"
+                      >BH</span
+                    >
+                    <span
+                      ><strong>BLUE HARBOR</strong
+                      ><small>WHOLESALE</small></span
+                    >
+                  </li>
+                  <li class="supplier-logo">
+                    <span class="supplier-mark mark-teal" aria-hidden="true"
+                      >CT</span
+                    >
+                    <span
+                      ><strong>COMMON TABLE</strong
+                      ><small>SUPPLY CO.</small></span
+                    >
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer class="landing-footer">
+        <a class="landing-brand" href="#home" aria-label="StockWise home"
+          ><img
+            src="stockwise-angular/public/stockwise-logo.svg"
+            alt=""
+            width="30"
+            height="30"
+          /><span>StockWise</span></a
+        >
+        <span>Thoughtful tools for everyday inventory.</span>
+        <a href="#login"
+          >Log in <span aria-hidden="true">→</span></a
+        >
+      </footer>
     </div>
-  </section>
-</main>
-<script src="js/admin-login.js"></script>
-</body>
+    <main class="admin-login" id="login-page" hidden>
+      <section class="admin-welcome" aria-labelledby="welcome-title">
+        <a class="admin-brand" href="#home" aria-label="StockWise home">
+          <span class="mark"
+            ><svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 8l-9-5-9 5v8l9 5 9-5z" />
+              <path d="M3 8l9 5 9-5M12 13v8" /></svg
+          ></span>
+          StockWise
+        </a>
+        <div class="welcome-copy">
+          <span class="admin-eyebrow"><i></i> ADMIN PORTAL</span>
+          <h1 id="welcome-title">Your inventory,<br />in good hands.</h1>
+          <p>
+            Sign in to manage products, track stock, and keep your business
+            moving.
+          </p>
+        </div>
+        <div class="admin-art" aria-hidden="true">
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="art-card">
+            <div class="art-card-head">
+              <span>Inventory health</span><i></i>
+            </div>
+            <div class="art-score">98<span>%</span></div>
+            <div class="art-caption">Everything in balance</div>
+            <div class="art-bars">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+              ><i></i><i></i><i></i>
+            </div>
+          </div>
+          <span class="art-chip chip-top"><i></i> Stock levels healthy</span>
+          <span class="art-chip chip-bottom"
+            ><b>↗</b> Business at a glance</span
+          >
+        </div>
+        <div class="admin-welcome-foot">
+          <span class="dot"></span> Your store operations, thoughtfully
+          organized.
+        </div>
+      </section>
+
+      <section class="admin-form-side" aria-labelledby="login-title">
+        <div class="admin-form-wrap">
+          <a class="admin-back" href="#home"
+            ><span aria-hidden="true">←</span> Back to StockWise</a
+          >
+          <div class="admin-mobile-brand">
+            <span class="mark"
+              ><svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 8l-9-5-9 5v8l9 5 9-5z" />
+                <path d="M3 8l9 5 9-5M12 13v8" /></svg
+            ></span>
+            StockWise
+          </div>
+          <div class="admin-form-heading">
+            <span class="admin-lock" aria-hidden="true"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="4" y="10" width="16" height="11" rx="2" />
+                <path d="M8 10V7a4 4 0 018 0v3M12 14v3" /></svg
+            ></span>
+            <h2 id="login-title">Welcome back</h2>
+            <p>Sign in with your administrator account.</p>
+          </div>
+          <form class="admin-form" id="admin-login-form">
+            <div class="admin-field">
+              <label for="admin-name">Your name</label>
+              <input
+                id="admin-name"
+                name="name"
+                type="text"
+                placeholder="Samiksha"
+                autocomplete="name"
+                maxlength="80"
+                required
+              />
+            </div>
+            <div class="admin-field">
+              <label for="admin-email">Email address</label>
+              <input
+                id="admin-email"
+                name="email"
+                type="email"
+                placeholder="admin@yourcompany.com"
+                autocomplete="username"
+                required
+              />
+            </div>
+            <div class="admin-field">
+              <div class="admin-password-label">
+                <label for="admin-password">Password</label>
+              </div>
+              <div class="admin-password-input">
+                <input
+                  id="admin-password"
+                  name="password"
+                  type="password"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="password-toggle"
+                  id="password-toggle"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+            </div>
+            <button class="admin-submit" type="submit">
+              Sign in <span aria-hidden="true">→</span>
+            </button>
+            <p
+              class="admin-status"
+              id="admin-status"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </form>
+        </div>
+      </section>
+    </main>
+    <script src="js/admin-login.js"></script>
+    <div class="ghost-cursor" id="ghost-cursor" aria-hidden="true">
+      <span class="ghost-cursor-echo"></span>
+      <span class="ghost-cursor-ring"></span>
+      <span class="ghost-cursor-core"></span>
+    </div>
+    <script src="js/ghost-cursor.js"></script>
+  </body>
 </html>

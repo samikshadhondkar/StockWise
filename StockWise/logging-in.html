@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#D97745" />
+    <title>Logging in · StockWise</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="stockwise-angular/public/stockwise-logo.svg"
+    />
+  </head>
+  <body class="login-transition-page">
+    <main class="login-transition-screen" role="status" aria-live="polite" aria-busy="true">
+      <section class="login-transition-card" aria-labelledby="login-transition-title">
+        <div class="login-transition-stage" aria-hidden="true">
+          <span class="login-transition-glow"></span>
+          <span class="login-transition-orbit orbit-a"></span>
+          <span class="login-transition-orbit orbit-b"></span>
+          <span class="login-transition-chip chip-catalog">CATALOG</span>
+          <span class="login-transition-chip chip-sales">SALES</span>
+          <span class="login-transition-chip chip-stock">STOCK</span>
+          <span class="login-transition-chip chip-reports">REPORTS</span>
+          <span class="login-transition-mark">
+            <img
+              src="stockwise-angular/public/stockwise-logo.svg"
+              alt=""
+              width="56"
+              height="56"
+            />
+          </span>
+        </div>
+        <p class="login-transition-kicker">STOCKWISE WORKSPACE</p>
+        <h1 id="login-transition-title">
+          Logging in<span class="login-transition-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>
+        </h1>
+        <p class="login-transition-copy">Setting up your inventory overview…</p>
+        <div class="login-transition-progress" aria-hidden="true"><span></span></div>
+        <a class="login-transition-link" href="dashboard.html">Continue to dashboard</a>
+      </section>
+    </main>
+    <div class="ghost-cursor" id="ghost-cursor" aria-hidden="true">
+      <span class="ghost-cursor-echo"></span>
+      <span class="ghost-cursor-ring"></span>
+      <span class="ghost-cursor-core"></span>
+    </div>
+    <script src="js/login-transition.js" defer></script>
+    <script src="js/ghost-cursor.js" defer></script>
+  </body>
+</html>
