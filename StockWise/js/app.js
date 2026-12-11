@@ -175,7 +175,7 @@ listen(document,'click',function(e){
  var hidden=shell.classList.toggle('sidebar-hidden'),label=hidden?'Show sidebar':'Hide sidebar';
  toggle.setAttribute('aria-expanded',String(!hidden));
  toggle.setAttribute('aria-label',label);
- sidebar.setAttribute('aria-hidden',String(hidden));
+ sidebar.setAttribute('aria-hidden','false');
  toggle.focus();
 });
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -219,7 +219,7 @@ function plain(c,r){var v=r[c.k];if(c.t==='ref'){return nameOf(c.ref,v)||String(
 function buildNav(){
  var h='';GROUPS.forEach(function(g){h+='<div class="grp">'+g[0]+'</div>';g[1].forEach(function(k){
   var lbl=k==='dashboard'?'Dashboard':k==='account'?'My account':SCHEMA[k].label,ct=k==='dashboard'||k==='account'?'':'<span class="ct">'+DB[k].length+'</span>';
-  h+='<a href="#'+k+'" data-v="'+k+'" class="'+(k===view?'on':'')+'"'+(k===view?' aria-current="page"':'')+'>'+ico(k)+'<span>'+lbl+'</span>'+ct+'</a>'})});
+  h+='<a href="#'+k+'" data-v="'+k+'" aria-label="'+esc(lbl)+'" title="'+esc(lbl)+'" class="'+(k===view?'on':'')+'"'+(k===view?' aria-current="page"':'')+'>'+ico(k)+'<span>'+lbl+'</span>'+ct+'</a>'})});
  var nav=$('#nav');nav.innerHTML=h;
  var active=nav.querySelector('.on');if(active)active.scrollIntoView({block:'nearest',inline:'nearest'});
 }
@@ -253,7 +253,7 @@ function updateCarouselControls(){
  if(next)next.disabled=carousel.scrollLeft+carousel.clientWidth>=carousel.scrollWidth-1;
 }
 
-function topHTML(title,sub,extra){return '<div class="top rise"><div><h1>'+title+'</h1><div class="sub">'+sub+'</div></div><div class="top-actions"><button class="sidebar-toggle" data-sidebar-toggle type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Hide sidebar"><span class="sidebar-toggle-mark" aria-hidden="true"><span class="sidebar-toggle-emoji">🗂️</span></span></button>'+(extra||'')+'</div></div>'}
+function topHTML(title,sub,extra){var collapsed=$('.shell').classList.contains('sidebar-hidden');return '<div class="top rise"><div><h1>'+title+'</h1><div class="sub">'+sub+'</div></div><div class="top-actions"><button class="sidebar-toggle" data-sidebar-toggle type="button" aria-controls="sidebar" aria-expanded="'+String(!collapsed)+'" aria-label="'+(collapsed?'Show sidebar':'Hide sidebar')+'"><span class="sidebar-toggle-mark" aria-hidden="true"><span class="sidebar-toggle-emoji">🗂️</span></span></button>'+(extra||'')+'</div></div>'}
 var ACCOUNT_KEY='stockwise.account';
 var accountTab='profile';
 var accountRevealObserver=null;
