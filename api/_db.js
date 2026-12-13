@@ -2,13 +2,22 @@
 const mysql = require('mysql2/promise');
 const jwt = require('jsonwebtoken');
 
+// Aiven uses its own certificate authority, which Node does not trust by default.
+// If DB_CA (the CA certificate text) is set, the server is verified against it.
+// Otherwise the connection is still encrypted, but the server's identity is not checked.
+function sslConfig() {
+  if (process.env.DB_SSL === 'false') return undefined;
+  if (process.env.DB_CA) return { ca: process.env.DB_CA, rejectUnauthorized: true };
+  return { rejectUnauthorized: false };
+}
+
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  ssl: process.env.DB_SSL === 'false' ? undefined : { rejectUnauthorized: true },
+  ssl: sslConfig(),
   waitForConnections: true,
   connectionLimit: 3,
   decimalNumbers: true
