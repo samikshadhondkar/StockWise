@@ -163,8 +163,7 @@
   syncEntryRoute();
 
   var form = document.getElementById("admin-login-form");
-  var nameInput = document.getElementById("admin-name");
-  var emailInput = document.getElementById("admin-email");
+  var usernameInput = document.getElementById("admin-username");
   var password = document.getElementById("admin-password");
   var toggle = document.getElementById("password-toggle");
   var status = document.getElementById("admin-status");
@@ -181,29 +180,77 @@
     toggle.setAttribute("aria-pressed", String(showing));
   });
 
+  var API_BASE = "https://stockwise-sigma-six.vercel.app";
+  var submitLabel = submitButton.innerHTML;
+
+  function resetSubmit() {
+    submitButton.disabled = false;
+    submitButton.removeAttribute("aria-busy");
+    submitButton.innerHTML = submitLabel;
+  }
+
   form.addEventListener("submit", function (event) {
     event.preventDefault();
-    var displayName = nameInput.value.trim().replace(/\s+/g, " ");
-    if (!displayName) {
-      status.textContent = "Enter your name to continue.";
-      nameInput.focus();
+    var username = usernameInput.value.trim();
+    var passwordValue = password.value;
+    if (!username || !passwordValue) {
+      status.textContent = "Enter your username and password.";
+      (username ? password : usernameInput).focus();
       return;
     }
 
-    try {
-      sessionStorage.setItem("stockwise.user-name", displayName);
-      sessionStorage.setItem("stockwise.user-email", emailInput.value.trim());
-    } catch (error) {
-      console.error("Could not save the dashboard display name.", error);
-      status.textContent =
-        "Your name could not be saved for the dashboard. Please enable browser session storage and try again.";
-      return;
-    }
-
-    status.textContent = "Opening your inventory…";
+    status.textContent = "Signing in…";
     submitButton.disabled = true;
     submitButton.setAttribute("aria-busy", "true");
-    submitButton.textContent = "Opening dashboard…";
-    window.location.assign("logging-in.html");
+    submitButton.textContent = "Signing in…";
+
+    fetch(API_BASE + "/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: username, password: passwordValue }),
+    })
+      .then(function (res) {
+        return res.text().then(function (text) {
+          var data = null;
+          try {
+            data = text ? JSON.parse(text) : null;
+          } catch (parseError) {}
+          if (res.ok) return data;
+          throw new Error(
+            (data && data.error) || "Request failed (" + res.status + ")",
+          );
+        });
+      })
+      .then(function (result) {
+        try {
+          sessionStorage.setItem("stockwise.token", result.token);
+          sessionStorage.setItem(
+            "stockwise.user-name",
+            result.user.fullName || result.user.username,
+          );
+          if (result.user.email) {
+            sessionStorage.setItem("stockwise.user-email", result.user.email);
+          }
+        } catch (error) {
+          console.error("Could not save the session.", error);
+          resetSubmit();
+          status.textContent =
+            "Your session could not be saved. Please enable browser session storage and try again.";
+          return;
+        }
+
+        status.textContent = "Opening your inventory…";
+        submitButton.textContent = "Opening dashboard…";
+        window.location.assign("logging-in.html");
+      })
+      .catch(function (error) {
+        resetSubmit();
+        password.value = "";
+        password.focus();
+        status.textContent =
+          error instanceof TypeError
+            ? "Could not reach the server. Please try again."
+            : error.message;
+      });
   });
 })();
