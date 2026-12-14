@@ -19,8 +19,9 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME,
   ssl: sslConfig(),
   waitForConnections: true,
-  connectionLimit: 3,
-  decimalNumbers: true
+  connectionLimit: 5,
+  decimalNumbers: true,
+  dateStrings: true // dates come back as plain text, so time zones cannot shift them
 });
 
 // Returns the decoded token, or sends 401 and returns null.
