@@ -1,8 +1,9 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { pool } = require('./_db');
+const { pool, cors } = require('./_db');
 
 module.exports = async (req, res) => {
+  if (cors(req, res)) return;
   if (req.method !== 'POST') return res.status(405).end();
   const { username, password } = req.body || {};
   if (!username || !password) {

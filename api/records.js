@@ -4,7 +4,7 @@
 //   POST   ?name=<resource>     create
 //   PUT    ?name=<resource>&id= update
 //   DELETE ?name=<resource>&id= delete
-const { pool, requireAuth } = require('./_db');
+const { pool, requireAuth, cors } = require('./_db');
 
 function http(status, message) {
   const e = new Error(message);
@@ -260,6 +260,7 @@ function fail(res, err) {
 }
 
 module.exports = async (req, res) => {
+  if (cors(req, res)) return;
   if (!requireAuth(req, res)) return;
   const name = String(req.query.name || '');
   const id = req.query.id;

@@ -1,5 +1,5 @@
 // Read-only list endpoint for the other screens: /api/table?name=suppliers
-const { pool, requireAuth } = require('./_db');
+const { pool, requireAuth, cors } = require('./_db');
 
 const QUERIES = {
   categories: 'SELECT * FROM categories ORDER BY category_id',
@@ -32,6 +32,7 @@ const QUERIES = {
 };
 
 module.exports = async (req, res) => {
+  if (cors(req, res)) return;
   if (!requireAuth(req, res)) return;
   if (req.method !== 'GET') return res.status(405).end();
   const sql = QUERIES[req.query.name];

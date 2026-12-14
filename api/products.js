@@ -1,4 +1,4 @@
-const { pool, requireAuth } = require('./_db');
+const { pool, requireAuth, cors } = require('./_db');
 
 // Stock is not a column on products: it is the sum of the inventory table.
 const LIST_SQL = `
@@ -14,6 +14,7 @@ const LIST_SQL = `
   ORDER BY p.product_id`;
 
 module.exports = async (req, res) => {
+  if (cors(req, res)) return;
   if (!requireAuth(req, res)) return;
   const b = req.body || {};
   const id = req.query.id;

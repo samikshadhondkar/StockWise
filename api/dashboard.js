@@ -1,8 +1,9 @@
-const { pool, requireAuth } = require('./_db');
+const { pool, requireAuth, cors } = require('./_db');
 
 const RESTOCK_LEVEL = 15; // matches "at or below 15 units" on the site
 
 module.exports = async (req, res) => {
+  if (cors(req, res)) return;
   if (!requireAuth(req, res)) return;
   if (req.method !== 'GET') return res.status(405).end();
   const days = Math.min(Math.max(parseInt(req.query.days || '7', 10) || 0, 0), 3650); // 0 = all time
