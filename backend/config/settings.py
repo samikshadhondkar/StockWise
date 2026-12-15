@@ -143,6 +143,11 @@ SIMPLE_JWT = {
 }
 
 SECURE_SSL_REDIRECT = env("DJANGO_SECURE_SSL_REDIRECT")
+# Render terminates HTTPS at its proxy.  Trust its standard forwarded-protocol
+# header only when HTTPS redirects are enabled, otherwise Django would see the
+# internal HTTP request and redirect in a loop.
+if SECURE_SSL_REDIRECT:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = not DEBUG
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"

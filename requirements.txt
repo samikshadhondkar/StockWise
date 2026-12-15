@@ -4,4 +4,5 @@ djangorestframework-simplejwt[crypto]>=5.5,<6
 google-auth>=2.40,<3
 django-cors-headers>=4.9,<5
 django-environ>=0.12,<1
+gunicorn>=23,<24
 mysqlclient>=2.2.7,<3
