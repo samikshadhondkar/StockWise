@@ -24,14 +24,33 @@ const pool = mysql.createPool({
   dateStrings: true // dates come back as plain text, so time zones cannot shift them
 });
 
-// Lets the frontend (a different Vercel project) call this API from the browser.
+// Lets the browser clients call this API without opening it to every origin.
+// FRONTEND_ORIGIN remains supported for existing Vercel deployments; use
+// FRONTEND_ORIGINS for additional comma-separated production origins.
+const DEFAULT_ALLOWED_ORIGINS = [
+  'https://stockwise-smart-inventory.vercel.app',
+  'http://localhost:5500',
+  'http://127.0.0.1:5500',
+];
+const ALLOWED_ORIGINS = new Set(
+  DEFAULT_ALLOWED_ORIGINS.concat(
+    [process.env.FRONTEND_ORIGIN, process.env.FRONTEND_ORIGINS]
+      .filter(Boolean)
+      .flatMap((value) => value.split(','))
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+  ),
+);
+
 // Returns true if the request was a preflight that has already been answered.
-const ALLOWED_ORIGIN = process.env.FRONTEND_ORIGIN || 'https://stockwise-smart-inventory.vercel.app';
 function cors(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
   res.setHeader('Vary', 'Origin');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+  const origin = req.headers.origin;
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+  }
   if (req.method === 'OPTIONS') {
     res.status(204).end();
     return true;
