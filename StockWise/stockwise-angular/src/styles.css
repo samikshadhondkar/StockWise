@@ -381,6 +381,7 @@ td.act{text-align:right;white-space:nowrap;width:1%}
 .admin-submit span{font-size:17px}
 .admin-status{min-height:0;margin:-7px 0 0;color:var(--bad-text);font-size:12px}
 .admin-status:not(:empty){min-height:1.3em}
+.admin-google-login{display:flex;justify-content:center;min-height:40px}
 .admin-demo-note{display:flex;gap:10px;margin-top:24px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .admin-demo-note>span{width:17px;height:17px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--accent-soft);color:var(--accent-text);font-size:11px;font-weight:700}
 .admin-demo-note p{margin:0;color:var(--muted);font-size:11px;line-height:1.55}

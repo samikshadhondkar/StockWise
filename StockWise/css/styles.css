@@ -441,6 +441,10 @@ td.act{text-align:right;white-space:nowrap;width:1%}
 .admin-submit span{font-size:17px}
 .admin-status{min-height:0;margin:-7px 0 0;color:var(--bad-text);font-size:12px}
 .admin-status:not(:empty){min-height:1.3em}
+.admin-auth-divider{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.admin-auth-divider:before,.admin-auth-divider:after{content:"";height:1px;flex:1;background:var(--line)}
+.admin-google-login{display:flex;justify-content:center;min-height:40px}
+.admin-google-status{min-height:20px;margin:10px 0 0;color:var(--muted);font-size:13px;text-align:center}
 
 @media (max-width:560px){
   .admin-login{min-height:100vh;grid-template-columns:1fr}

@@ -783,9 +783,14 @@
               aria-live="polite"
             ></p>
           </form>
+          <div class="admin-auth-divider" aria-hidden="true"><span>or</span></div>
+          <div class="admin-google-login" id="google-login-button" aria-label="Sign in with Google"></div>
+          <p class="admin-google-status" id="google-login-status" role="status" aria-live="polite"></p>
         </div>
       </section>
     </main>
+    <script src="js/runtime-config.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script src="js/admin-login.js"></script>
     <div class="ghost-cursor" id="ghost-cursor" aria-hidden="true">
       <span class="ghost-cursor-echo"></span>

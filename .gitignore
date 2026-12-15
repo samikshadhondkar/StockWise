@@ -1,0 +1,18 @@
+# Secrets and machine-specific settings
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+backend/test.sqlite3
+backend/staticfiles/
+
+# JavaScript build output
+node_modules/
+dist/
+.angular/

@@ -1,7 +1,8 @@
 /* StockWise - inventory frontend. Data comes from the StockWise API (MySQL). */
 (function(){
 var LOW=15;
-var API_BASE='https://stockwise-sigma-six.vercel.app';
+var API_BASE=window.STOCKWISE_DATA_API_BASE||'https://stockwise-sigma-six.vercel.app';
+var AUTH_API_BASE=String(window.STOCKWISE_AUTH_API_BASE||'').replace(/\/$/,'');
 var IC={
 dashboard:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
 account:'<circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c0-4.1 3.1-6.5 7.5-6.5s7.5 2.4 7.5 6.5"/>',
@@ -92,11 +93,22 @@ function clearStorageError(){
 var TOKEN_KEY='stockwise.token';
 function getToken(){try{return sessionStorage.getItem(TOKEN_KEY)}catch(e){return null}}
 function setToken(t){try{if(t)sessionStorage.setItem(TOKEN_KEY,t);else sessionStorage.removeItem(TOKEN_KEY)}catch(e){}}
-function api(method,path,body){
+function csrfToken(){var m=document.cookie.match(/(?:^|; )csrftoken=([^;]*)/);return m?decodeURIComponent(m[1]):''}
+function refreshAccessToken(){
+ if(!AUTH_API_BASE)return Promise.reject(new Error('Your session ended. Please sign in again.'));
+ return fetch(AUTH_API_BASE+'/api/auth/token/refresh/',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json','X-CSRFToken':csrfToken()}}).then(function(res){
+  if(!res.ok)throw new Error('Your session ended. Please sign in again.');
+  return res.json();
+ }).then(function(data){setToken(data.access);return data.access});
+}
+function api(method,path,body,retried){
  var opts={method:method,headers:{'Content-Type':'application/json'}},t=getToken();
  if(t)opts.headers.Authorization='Bearer '+t;
  if(body!==undefined)opts.body=JSON.stringify(body);
  return fetch(API_BASE+path,opts).then(function(res){
+  if(res.status===401&&!retried&&path.indexOf('/api/login')!==0){
+   return refreshAccessToken().then(function(){return api(method,path,body,true)}).catch(function(error){setToken(null);showLogin(error.message);throw error});
+  }
   return res.text().then(function(text){
    var data=null;try{data=text?JSON.parse(text):null}catch(e){}
    if(res.ok)return data;

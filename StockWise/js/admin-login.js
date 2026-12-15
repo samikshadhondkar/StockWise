@@ -180,8 +180,21 @@
     toggle.setAttribute("aria-pressed", String(showing));
   });
 
-  var API_BASE = "https://stockwise-sigma-six.vercel.app";
+  var API_BASE = window.STOCKWISE_DATA_API_BASE || "";
+  var AUTH_API_BASE = String(window.STOCKWISE_AUTH_API_BASE || "").replace(/\/$/, "");
   var submitLabel = submitButton.innerHTML;
+  var googleButton = document.getElementById("google-login-button");
+  var googleStatus = document.getElementById("google-login-status");
+  var googleLibraryScript = document.querySelector(
+    'script[src*="accounts.google.com/gsi/client"]',
+  );
+  var googleLibraryLoadFailed = false;
+
+  if (googleLibraryScript) {
+    googleLibraryScript.addEventListener("error", function () {
+      googleLibraryLoadFailed = true;
+    });
+  }
 
   function resetSubmit() {
     submitButton.disabled = false;
@@ -253,4 +266,124 @@
             : error.message;
       });
   });
+
+  function csrfToken() {
+    var found = document.cookie.match(/(?:^|; )csrftoken=([^;]*)/);
+    return found ? decodeURIComponent(found[1]) : "";
+  }
+
+  function setGoogleStatus(message) {
+    if (googleStatus) {
+      googleStatus.textContent = message || "";
+    } else if (message) {
+      console.error("Google sign-in:", message);
+    }
+  }
+
+  function saveGoogleSession(result) {
+    try {
+      sessionStorage.setItem("stockwise.token", result.access);
+      sessionStorage.setItem(
+        "stockwise.user-name",
+        result.user.full_name || result.user.username,
+      );
+      if (result.user.email) sessionStorage.setItem("stockwise.user-email", result.user.email);
+    } catch (error) {
+      throw new Error("Your session could not be saved. Enable browser session storage and try again.");
+    }
+  }
+
+  function onGoogleCredential(credentialResponse) {
+    if (!credentialResponse || !credentialResponse.credential) {
+      setGoogleStatus("Google sign-in was cancelled. Please try again.");
+      return;
+    }
+    setGoogleStatus("Verifying your Google account…");
+    fetch(AUTH_API_BASE + "/api/auth/google/", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken() },
+      body: JSON.stringify({ id_token: credentialResponse.credential }),
+    })
+      .then(function (res) {
+        return res.text().then(function (text) {
+          var data = null;
+          try { data = text ? JSON.parse(text) : null; } catch (ignore) {}
+          if (res.ok) return data;
+          throw new Error((data && (data.detail || data.error)) || "Google sign-in failed (" + res.status + ").");
+        });
+      })
+      .then(function (result) {
+        saveGoogleSession(result);
+        setGoogleStatus("Opening your inventory…");
+        window.location.assign("logging-in.html");
+      })
+      .catch(function (error) {
+        setGoogleStatus(error instanceof TypeError ? "Could not reach the authentication server." : error.message);
+      });
+  }
+
+  function waitForGoogleLibrary(tries) {
+    if (window.google && window.google.accounts && window.google.accounts.id) return Promise.resolve();
+    if (!googleLibraryScript) {
+      return Promise.reject(new Error("The Google sign-in script tag is missing from this page."));
+    }
+    if (googleLibraryLoadFailed || tries <= 0) {
+      return Promise.reject(new Error(
+        "The Google Sign-In library did not load. Check your connection or browser blockers for accounts.google.com.",
+      ));
+    }
+    return new Promise(function (resolve) { window.setTimeout(resolve, 150); })
+      .then(function () { return waitForGoogleLibrary(tries - 1); });
+  }
+
+  function initialiseGoogleLogin() {
+    if (!googleButton) {
+      setGoogleStatus("Google sign-in is unavailable because its button container is missing.");
+      return;
+    }
+    if (!AUTH_API_BASE) {
+      setGoogleStatus("Google sign-in is unavailable until the Django API URL is configured.");
+      return;
+    }
+    fetch(AUTH_API_BASE + "/api/auth/google/config/", { credentials: "include" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("Google sign-in has not been configured on the server.");
+        return res.json();
+      })
+      .then(function (config) {
+        if (!config || typeof config.client_id !== "string" || !config.client_id.trim()) {
+          throw new Error("The authentication server did not return a Google Client ID.");
+        }
+        return waitForGoogleLibrary(40).then(function () {
+          window.google.accounts.id.initialize({
+            client_id: config.client_id.trim(),
+            callback: onGoogleCredential,
+            auto_select: false,
+            cancel_on_tap_outside: true,
+            context: "signin",
+          });
+          googleButton.replaceChildren();
+          window.google.accounts.id.renderButton(googleButton, {
+            type: "standard", theme: "outline", size: "large", text: "signin_with",
+            shape: "rectangular", width: 320,
+          });
+          window.google.accounts.id.prompt(function (notification) {
+            if (notification.isDismissedMoment && notification.isDismissedMoment() &&
+                notification.getDismissedReason && notification.getDismissedReason() !== "credential_returned") {
+              setGoogleStatus("Google sign-in was cancelled. You can select the button to try again.");
+            }
+          });
+        });
+      })
+      .catch(function (error) {
+        setGoogleStatus(
+          error instanceof TypeError
+            ? "Could not reach the authentication server. Check that Django is running and this page is allowed by CORS."
+            : error.message,
+        );
+      });
+  }
+
+  initialiseGoogleLogin();
 })();
